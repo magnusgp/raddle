@@ -1,7 +1,7 @@
 # Accepted artifact handoff
 
-Read the [public integration guide](https://github.com/raddl3/raddle/blob/main/docs/guides/external-workload.md)
-and [artifact API](https://github.com/raddl3/raddle/blob/main/src/raddle/artifact.py).
+Read the [public integration guide](https://github.com/magnusgp/raddle/blob/main/docs/guides/external-workload.md)
+and [artifact API](https://github.com/magnusgp/raddle/blob/main/src/raddle/artifact.py).
 The complete external example includes wheel construction and readback.
 
 1. Inspect campaign acceptance; obtain `incumbent_source()` and preserve the ledger

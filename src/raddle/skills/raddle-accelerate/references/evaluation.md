@@ -9,7 +9,7 @@ claims; synchronize GPU execution before/after measured calls.
 
 Remote, only when explicitly approved as part of the target: use the user's
 existing SSH access and workload commands. Follow the
-[manual SSH workflow](https://github.com/raddl3/raddle/blob/main/docs/guides/ssh-evaluation.md).
+[manual SSH workflow](https://github.com/magnusgp/raddle/blob/main/docs/guides/ssh-evaluation.md).
 Stage only reviewed code and authorized inputs; retrieve the ledger, immutable
 sources, receipts and artifact. Raddle has no SSH executor or compute provisioning.
 

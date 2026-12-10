@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/raddl3/raddle/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/raddl3/raddle/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/magnusgp/raddle/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/magnusgp/raddle/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-356341"></a>
   <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-356341">
 </p>
@@ -22,7 +22,7 @@ Run these commands at the root of a Git repository that you already use. Install
 Sign in to the agent as you usually do.
 
 ```sh
-uv tool install --python 3.12 git+https://github.com/raddl3/raddle@v0.7.0
+uv tool install --python 3.12 git+https://github.com/magnusgp/raddle@v0.7.0
 raddle init
 raddle start
 ```
@@ -54,7 +54,7 @@ It shows how a reference, a candidate, a validation policy and a benchmark fit
 together.
 
 ```sh
-git clone https://github.com/raddl3/raddle.git
+git clone https://github.com/magnusgp/raddle.git
 cd raddle
 uv sync --frozen
 task example

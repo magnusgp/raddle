@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security problem
-    url: https://github.com/raddl3/raddle/security/advisories/new
+    url: https://github.com/magnusgp/raddle/security/advisories/new
     about: Report vulnerabilities in private. Do not open a public issue.

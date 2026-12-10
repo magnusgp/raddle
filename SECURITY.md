@@ -3,7 +3,7 @@
 ## Report a vulnerability
 
 Report suspected vulnerabilities in private. Use
-[GitHub security advisories](https://github.com/raddl3/raddle/security/advisories/new).
+[GitHub security advisories](https://github.com/magnusgp/raddle/security/advisories/new).
 Do not open a public issue. Do not include secrets or customer data in a report.
 
 We acknowledge a report within 5 working days. We aim to publish a fix and an
