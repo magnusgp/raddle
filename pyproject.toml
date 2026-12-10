@@ -1,12 +1,31 @@
 [project]
 name = "raddle"
-version = "0.6.0"
+version = "0.7.0"
 description = "Inspectable acceleration contracts and validation for scientific computing"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-authors = [{ name = "Raddle" }]
+license-files = ["LICENSE"]
+authors = [{ name = "Raddle contributors" }]
+keywords = ["performance", "benchmarking", "scientific-computing", "coding-agent", "validation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
 dependencies = ["numpy>=2,<3"]
+
+[project.urls]
+Homepage = "https://raddle.eu"
+Source = "https://github.com/raddl3/raddle"
+Issues = "https://github.com/raddl3/raddle/issues"
+Changelog = "https://github.com/raddl3/raddle/blob/main/CHANGELOG.md"
 
 [project.scripts]
 raddle = "raddle.cli:main"
@@ -17,7 +36,7 @@ cuda12 = [
 ]
 
 [build-system]
-requires = ["uv_build==0.12.17"]
+requires = ["uv_build==0.13.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
@@ -40,13 +59,13 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["src", "tests", "examples/external-workload/src"]
+files = ["src", "tests", "scripts", "examples/external-workload/src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.commitizen]
 name = "cz_conventional_commits"
-version = "0.6.0"
+version = "0.7.0"
 version_files = ["pyproject.toml:version"]
 update_changelog_on_bump = true

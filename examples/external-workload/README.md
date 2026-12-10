@@ -19,7 +19,7 @@ the artifact location. For a named output, from the repository root:
 
 ```sh
 uv build --wheel
-uv run --project examples/external-workload --python 3.12 --frozen python -m external_workload /tmp/my-square-campaign "$PWD/dist/raddle-0.4.1-py3-none-any.whl"
+uv run --project examples/external-workload --python 3.12 --frozen python -m external_workload /tmp/my-square-campaign "$PWD/dist/raddle-0.7.0-py3-none-any.whl"
 ```
 
 The invocation above only prints the target proposal and asks

@@ -1,5 +1,7 @@
 # Raddle documentation
 
+- [Guided session decision](architecture/ADR-0011-guided-session.md) and
+  [v0.7.0 release notes](releases/v0.7.0.md): how `raddle start` works and what it covers.
 - [Accelerate an existing project](guides/accelerate.md): install, inspect, plan,
   isolate a candidate, and choose local or manual SSH evaluation.
 - [External workload integration](guides/external-workload.md): Forge callbacks,
@@ -12,7 +14,7 @@
   deferred executor design.
 - [Public Python API](../src/raddle/): `forge.py`, `artifact.py`, `contracts.py`,
   and `evidence.py` are the implementation and contract source of truth.
-- [Architecture decisions](architecture/) and [development history](architecture/product-history.md).
+- [Architecture decisions](architecture/): one record per durable decision.
 
 Run `task ci` for locked tests, strict mypy typing, lint, evidence checks,
 security scans, and package builds. Run `task example` for the external integration.

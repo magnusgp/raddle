@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you use Raddle, please cite it as below.
+title: Raddle
+type: software
+version: 0.7.0
+license: Apache-2.0
+repository-code: https://github.com/raddl3/raddle
+abstract: >-
+  Raddle helps a coding agent speed up an existing computation. It checks each
+  change against the original and measures the time.
+authors:
+  - name: Raddle contributors

@@ -83,5 +83,4 @@ Before implementing, demonstrate one concrete workload adapter with declared
 setup/evaluation commands, input files, result paths, provenance, and failure
 behavior. Then add only its SSH transport and a runnable local/fake-SSH check
 covering command failure, validation rejection, and retrieval identity. No
-executor hierarchy is needed. The platform remains a presentation consumer;
-public execution must work without hosted services.
+executor hierarchy is needed. Public execution must work without hosted services.

@@ -32,25 +32,15 @@ Owns:
 
 Accelerators remain modules/packages in this repository until independent release/versioning pressure is real.
 
-### `raddle-platform` — private
+### A separate private repository
 
-Owns:
-- `raddle.eu`
-- hosted UI
-- hosted API/control plane
-- authentication/accounts
-- scheduling/provider integration
-- commercial deployment automation
-- billing/usage systems when needed
-- private product and brand documentation
-
-The initial platform is a small application, not a fleet of microservices.
+Hosted services, accounts, billing and deployment live in a separate private repository. It is outside the scope of this project.
 
 ## Dependency rule
 
-`raddle-platform` may depend on `raddle`.
+The private repository may depend on this package.
 
-`raddle` must not depend on `raddle-platform`.
+This package must not depend on the private repository.
 
 The public package remains useful on local, customer-owned, HPC, and cloud hardware without contacting Raddle services.
 

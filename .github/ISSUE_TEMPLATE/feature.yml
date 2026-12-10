@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a change to Raddle.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you have?
+      description: Describe the workload or task, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Raddle to do?

@@ -155,7 +155,7 @@ def validate_config(config: object, *, capabilities: bool = True) -> dict[str, s
         raise ValueError("supported runtimes: codex, claude")
     if backend != "default":
         raise ValueError(
-            f"{agent}/{backend} is unsupported in v0.6.0; configure your runtime "
+            f"{agent}/{backend} is unsupported in v0.7.0; configure your runtime "
             "backend separately and select default to inherit it"
         )
     if model and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}", model) is None:

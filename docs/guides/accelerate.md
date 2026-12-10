@@ -2,23 +2,31 @@
 
 Raddle comes to your repository. Source code and workload data stay in your
 environment; no upload to Raddle is required. A coding agent or engineer
-inspects the project and creates candidates. Initialization installs guidance,
-not an autonomous optimizer or a workload discovery service.
+inspects the project and creates candidates. Initialization installs guidance.
+Nothing starts until you run `raddle start`, and full auto is opt-in.
 
 1. **Set up and start.** Install the pinned public tool in your existing repository:
 
    ```sh
-   uv tool install --python 3.12 git+https://github.com/raddl3/raddle@v0.6.0
+   uv tool install --python 3.12 git+https://github.com/raddl3/raddle@v0.7.0
    raddle init
    raddle start
    ```
 
-   Setup detects Codex and Claude Code on PATH. Choose a runtime, then inherit its
-   existing model backend/authentication or select supported overrides. The next
-   action offers a guided session or exit. The session asks whether to describe a
-   workload or inspect the project. Normal agent trust, authorization and sandbox
-   settings remain in effect. `start` requires a terminal; it never uses headless
-   agent execution or starts profiling itself.
+   `raddle init` detects Codex and Claude Code on PATH and records launch choices
+   in `.raddle/agent.json`. `raddle start` opens the guided session. It asks you to
+   choose the agent, its model and effort, confirm the project, choose a workload
+   and choose how the session runs. It shows what the agent may do, then starts.
+   The agent works one turn at a time. After each turn, Raddle shows the agent's
+   message and asks you to approve, request changes, decline or end the session.
+   In full auto, Raddle answers for you and loops until the agent finds no more
+   improvements. A summary closes the session. From it you can save a report or
+   create a pull request. `raddle start --resume` continues a saved session.
+   `start` requires a terminal. Use the arrow keys to move, Enter to confirm, and
+   PgUp and PgDn to scroll a report.
+   The agent uses its own sign-in. Raddle stores no credentials.
+
+   Use `raddle start --direct` to open the agent's own interactive session instead.
 
    Codex skills install in `.agents/skills/raddle-accelerate/`; Claude Code skills
    install in `.claude/skills/raddle-accelerate/`. Existing `raddle agent init
@@ -34,7 +42,7 @@ not an autonomous optimizer or a workload discovery service.
 
    Use `--target PATH` for an explicit project root. Guided commands use the current
    directory by default, so run them at the intended repository root. `init --dry-run`
-   writes nothing. `start --dry-run` prints a JSON argument array without launching.
+   writes nothing. `start --dry-run` prints the first turn's JSON argument array without starting it.
    Inspect `.raddle/agent.json`; changing choices requires `init --reconfigure`.
    Omitted noninteractive choices preserve existing choices for the same runtime;
    `--model default --effort default` clears overrides. CLI launch overrides take
@@ -48,7 +56,7 @@ not an autonomous optimizer or a workload discovery service.
    | Runtime | Backend | Model override | Effort override |
    | --- | --- | --- | --- |
    | Codex | Existing runtime configuration (`default`) | Exact identifier in the runtime's local `models_cache.json` catalog | low/medium/high when that explicit catalogued model declares support |
-   | Claude Code | Existing runtime configuration (`default`) | Inherit runtime model; explicit overrides unsupported | low/medium/high if installed CLI exposes `--effort`; model must support it |
+   | Claude Code | Existing runtime configuration (`default`) | Inherit runtime model in `raddle init`; `raddle start` offers fable, opus, sonnet and haiku | low to max if installed CLI exposes `--effort`; model must support it |
 
    Codex overrides use `--model` and `--config model_reasoning_effort=...`.
    Claude effort uses `--effort`. Native runtime catalogs/settings are authoritative;
@@ -59,7 +67,7 @@ not an autonomous optimizer or a workload discovery service.
    Unverified identifiers, including arbitrary capitalization, are rejected.
 
    Explicit `--backend openrouter`, `ollama`, `lmstudio`, and custom endpoints are
-   unsupported in v0.6.0. Existing native backend configuration may be inherited;
+   unsupported in v0.7.0. Existing native backend configuration may be inherited;
    Raddle does not verify third-party routing compatibility and cannot promise it
    works. Configure and test it directly in the runtime before selecting default.
    No provider authentication/configuration is copied into the project.

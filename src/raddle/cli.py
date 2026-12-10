@@ -14,6 +14,8 @@ from raddle.contracts import TimingScope
 from raddle.cupy_backend import BackendUnavailable
 from raddle.preflight import readiness, report
 from raddle.registry import get_accelerator, list_accelerators
+from raddle.tui import preview
+from raddle.tui import run as tui_run
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -37,10 +39,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     setup_parser.add_argument("--non-interactive", action="store_true")
     setup_parser.add_argument("--reconfigure", action="store_true")
     setup_parser.add_argument("--dry-run", action="store_true")
-    start_parser = commands.add_parser(
-        "start", help="Launch the configured interactive agent"
-    )
+    start_parser = commands.add_parser("start", help="Start the guided session")
     start_parser.add_argument("--target", type=Path, default=Path.cwd())
+    start_parser.add_argument("--agent", choices=("codex", "claude"))
+    start_parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Continue a saved session, or run one more loop after it ended",
+    )
+    start_parser.add_argument(
+        "--direct",
+        action="store_true",
+        help="Open the agent's own interactive session instead of the guided one",
+    )
     start_parser.add_argument("--dry-run", action="store_true")
     doctor = commands.add_parser("doctor", help="Read-only environment readiness")
     doctor.add_argument("--target", type=Path, default=Path.cwd())
@@ -104,9 +115,23 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             if args.command == "start":
                 checks = readiness(root)
-                if any(check.status == "BLOCKED" for check in checks):
+                # The guided session sets up the agent itself; direct launch cannot.
+                if any(
+                    check.status == "BLOCKED"
+                    and (args.direct or check.name != "agent configuration")
+                    for check in checks
+                ):
                     return report(checks, False)
-                return start(root, args.dry_run)
+                if args.direct:
+                    return start(root, args.dry_run)
+                if args.dry_run:
+                    return preview(root, args.agent)
+                if not (sys.stdin.isatty() and sys.stdout.isatty()):
+                    parser.error(
+                        "raddle start requires an interactive terminal; "
+                        "use --dry-run to inspect"
+                    )
+                return tui_run(root, agent=args.agent, resume=args.resume)
             interactive = not args.non_interactive and sys.stdin.isatty()
             print(
                 setup(
@@ -127,7 +152,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "Next action", ["Start guided session", "Exit setup"], "Exit setup"
                 )
                 if action == "Start guided session":
-                    return start(root)
+                    return tui_run(root)
             return 0
         except (ValueError, OSError) as error:
             parser.error(str(error))

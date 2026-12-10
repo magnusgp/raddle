@@ -1,0 +1,3952 @@
+{
+"version": 2,
+"cols": 100,
+"rows": 30,
+"frames": [
+{
+"id": "review",
+"title": "Choose the agent, model and mode",
+"rows": [
+[
+[
+" raddle 0.7.0  │ Claude Code                                                                 setup  ",
+"bar"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"SESSION",
+"dim"
+],
+[
+"                          ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Agent    Claude Code             ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Step 7 of 7 · Review",
+"accent"
+]
+],
+[
+[
+" Turn     0                       ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Check the plan before it starts",
+"b"
+]
+],
+[
+[
+" Time     0:00                    ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Model    fable                   ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Agent",
+"dim"
+],
+[
+"       Claude Code                                         ",
+""
+]
+],
+[
+[
+" Effort   high                    ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Model",
+"dim"
+],
+[
+"       fable                                               ",
+""
+]
+],
+[
+[
+" Mode     you approve             ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Effort",
+"dim"
+],
+[
+"      high                                                ",
+""
+]
+],
+[
+[
+" Tokens   0                       ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Mode",
+"dim"
+],
+[
+"        you approve each step                               ",
+""
+]
+],
+[
+[
+" Tools    0                       ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Project",
+"dim"
+],
+[
+"     ",
+""
+],
+[
+"~/Developer/oss/external-workload",
+"c"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Workload",
+"dim"
+],
+[
+"    chosen by the agent, and shown to you for           ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"TOOLS",
+"dim"
+],
+[
+"                            ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"             approval                                            ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Files",
+"dim"
+],
+[
+"       the agent edits only this project and               ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"             ",
+""
+],
+[
+".raddle/worktrees/",
+"c"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Approvals",
+"dim"
+],
+[
+"   you answer at each gate: target, plan, adoption     ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Permissions",
+"dim"
+],
+[
+" anything else the agent asks for opens a dialog     ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Not done",
+"dim"
+],
+[
+"    no commit, no push, no pull request, no upload      ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Allowed",
+"dim"
+],
+[
+"     Read, Glob, Grep, Edit, Write, Skill, Bash(uv:*),   ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"             Bash(git:*), Bash(raddle:*), Bash(python:*),        ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"             Bash(python3:*), Bash(ls:*), Bash(cat:*),           ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Start session begins the first agent turn.",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"────────────────────────────────────────────────────────────────────────────────────────────────────",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"←/→ choose · Enter confirm · Ctrl-C quit",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+" Start session ",
+"sel"
+],
+[
+"  ",
+""
+],
+[
+" Cancel ",
+"b"
+]
+]
+],
+"text": " raddle 0.7.0  │ Claude Code                                                                 setup  \n SESSION                          │\n Agent    Claude Code             │ Step 7 of 7 · Review\n Turn     0                       │ Check the plan before it starts\n Time     0:00                    │\n Model    fable                   │ Agent       Claude Code                                         \n Effort   high                    │ Model       fable                                               \n Mode     you approve             │ Effort      high                                                \n Tokens   0                       │ Mode        you approve each step                               \n Tools    0                       │ Project     ~/Developer/oss/external-workload\n                                  │ Workload    chosen by the agent, and shown to you for           \n TOOLS                            │             approval                                            \n                                  │ Files       the agent edits only this project and               \n                                  │             .raddle/worktrees/\n                                  │ Approvals   you answer at each gate: target, plan, adoption     \n                                  │ Permissions anything else the agent asks for opens a dialog     \n                                  │ Not done    no commit, no push, no pull request, no upload      \n                                  │ Allowed     Read, Glob, Grep, Edit, Write, Skill, Bash(uv:*),   \n                                  │             Bash(git:*), Bash(raddle:*), Bash(python:*),        \n                                  │             Bash(python3:*), Bash(ls:*), Bash(cat:*),           \n                                  │\n                                  │ Start session begins the first agent turn.\n                                  │\n                                  │\n                                  │\n                                  │\n                                  │\n────────────────────────────────────────────────────────────────────────────────────────────────────\n ←/→ choose · Enter confirm · Ctrl-C quit\n  Start session    Cancel "
+},
+{
+"id": "target",
+"title": "Approve the target",
+"rows": [
+[
+[
+" raddle 0.7.0  │ Claude Code                                                     ◆ waiting for you  ",
+"bar"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"SESSION",
+"dim"
+],
+[
+"                          ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Agent    Claude Code             ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Agent report · turn 1",
+"h"
+]
+],
+[
+[
+" Turn     1                       ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Time     0:41                    ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" I read the repository and traced one path from the              ",
+""
+]
+],
+[
+[
+" Model    fable                   ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" entrypoint to the computation. Nothing has been profiled or     ",
+""
+]
+],
+[
+[
+" Effort   high                    ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" run yet.                                                        ",
+""
+]
+],
+[
+[
+" Mode     you approve             ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Tokens   3,220                   ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Proposed target: ",
+"b"
+],
+[
+"external-workload/square-reference-100000",
+"c"
+]
+],
+[
+[
+" Tools    5                       ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • ",
+""
+],
+[
+"Entrypoint:",
+"b"
+],
+[
+" ",
+""
+],
+[
+"external_workload.reference(size)",
+"c"
+],
+[
+" in              ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"TOOLS",
+"dim"
+],
+[
+"                            ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   ",
+""
+],
+[
+"src/external_workload/__init__.py",
+"c"
+],
+[
+". It builds the array        ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Skill",
+"accent"
+],
+[
+"   ",
+""
+],
+[
+"raddle-accelerate",
+"dim"
+],
+[
+"      ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   with one ",
+""
+],
+[
+"np.square(float(i))",
+"c"
+],
+[
+" call per element.                ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"raddle doctor --json",
+"dim"
+],
+[
+"   ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • ",
+""
+],
+[
+"Case:",
+"b"
+],
+[
+" ",
+""
+],
+[
+"size=100000",
+"c"
+],
+[
+", the float64 values ",
+""
+],
+[
+"0..99999",
+"c"
+],
+[
+" squared.       ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Read",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • ",
+""
+],
+[
+"Objective:",
+"b"
+],
+[
+" warm latency of ",
+""
+],
+[
+"reference(100000)",
+"c"
+],
+[
+".                 ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Read",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • ",
+""
+],
+[
+"Timing boundary:",
+"b"
+],
+[
+" includes the Python loop, the scalar         ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"ls -R .raddle exampl…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   ",
+""
+],
+[
+"np.square",
+"c"
+],
+[
+" calls, array construction and allocation. It        ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   excludes process start-up, imports, packaging and the         ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   first cold call.                                              ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • ",
+""
+],
+[
+"Trusted reference:",
+"b"
+],
+[
+" the current scalar implementation.         ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • ",
+""
+],
+[
+"Compute:",
+"b"
+],
+[
+" local CPU. No downloads, credentials or data         ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   transfer.                                                     ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" If you approve, I will profile only this path and propose a     ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" plan for your review. I will not commit or push.                ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" Is this the workload you want accelerated?                      ",
+""
+]
+],
+[
+[
+"────────────────────────────────────────────────────────────────────────────────────────────────────",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"↑/↓ scroll · ←/→ choose · Enter confirm · a c d f",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+" Approve and continue ",
+"sel"
+],
+[
+"  ",
+""
+],
+[
+" Request changes ",
+"b"
+],
+[
+"  ",
+""
+],
+[
+" Decline ",
+"b"
+],
+[
+"  ",
+""
+],
+[
+" End session ",
+"b"
+]
+]
+],
+"text": " raddle 0.7.0  │ Claude Code                                                     ◆ waiting for you  \n SESSION                          │\n Agent    Claude Code             │ Agent report · turn 1\n Turn     1                       │\n Time     0:41                    │ I read the repository and traced one path from the              \n Model    fable                   │ entrypoint to the computation. Nothing has been profiled or     \n Effort   high                    │ run yet.                                                        \n Mode     you approve             │\n Tokens   3,220                   │ Proposed target: external-workload/square-reference-100000\n Tools    5                       │\n                                  │ • Entrypoint: external_workload.reference(size) in              \n TOOLS                            │   src/external_workload/__init__.py. It builds the array        \n ▸ Skill   raddle-accelerate      │   with one np.square(float(i)) call per element.                \n ▸ Bash    raddle doctor --json   │ • Case: size=100000, the float64 values 0..99999 squared.       \n ▸ Read    src/external_workloa…  │ • Objective: warm latency of reference(100000).                 \n ▸ Read    src/external_workloa…  │ • Timing boundary: includes the Python loop, the scalar         \n ▸ Bash    ls -R .raddle exampl…  │   np.square calls, array construction and allocation. It        \n                                  │   excludes process start-up, imports, packaging and the         \n                                  │   first cold call.                                              \n                                  │ • Trusted reference: the current scalar implementation.         \n                                  │ • Compute: local CPU. No downloads, credentials or data         \n                                  │   transfer.                                                     \n                                  │\n                                  │ If you approve, I will profile only this path and propose a     \n                                  │ plan for your review. I will not commit or push.                \n                                  │\n                                  │ Is this the workload you want accelerated?                      \n────────────────────────────────────────────────────────────────────────────────────────────────────\n ↑/↓ scroll · ←/→ choose · Enter confirm · a c d f\n  Approve and continue    Request changes    Decline    End session "
+},
+{
+"id": "working",
+"title": "Watch the agent work",
+"rows": [
+[
+[
+" raddle 0.7.0  │ Claude Code                                                        ⠋ working 0:56  ",
+"bar"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"SESSION",
+"dim"
+],
+[
+"                          ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Agent    Claude Code             ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"The agent is working",
+"h"
+]
+],
+[
+[
+" Turn     2                       ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Time     2:29                    ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Model    fable                   ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Effort   high                    ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Mode     you approve             ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Tokens   6,842                   ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Tools    14                      ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"TOOLS",
+"dim"
+],
+[
+"                            ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Skill",
+"accent"
+],
+[
+"   ",
+""
+],
+[
+"raddle-accelerate",
+"dim"
+],
+[
+"      ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"raddle doctor --json",
+"dim"
+],
+[
+"   ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Read",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Read",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"ls -R .raddle exampl…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"raddle doctor --work…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv sync --frozen",
+"dim"
+],
+[
+"       ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"git worktree add --d…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Write",
+"accent"
+],
+[
+"   ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"shasum -a 256 candid…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"────────────────────────────────────────────────────────────────────────────────────────────────────",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"↑/↓ PgUp/PgDn scroll · Esc stop the agent · Ctrl-C quit",
+"dim"
+]
+],
+[]
+],
+"text": " raddle 0.7.0  │ Claude Code                                                        ⠋ working 0:56  \n SESSION                          │\n Agent    Claude Code             │ The agent is working\n Turn     2                       │\n Time     2:29                    │\n Model    fable                   │\n Effort   high                    │\n Mode     you approve             │\n Tokens   6,842                   │\n Tools    14                      │\n                                  │\n TOOLS                            │\n ▸ Skill   raddle-accelerate      │\n ▸ Bash    raddle doctor --json   │\n ▸ Read    src/external_workloa…  │\n ▸ Read    src/external_workloa…  │\n ▸ Bash    ls -R .raddle exampl…  │\n ▸ Bash    raddle doctor --work…  │\n ▸ Bash    uv sync --frozen       │\n ▸ Bash    uv run --frozen pyth…  │\n ▸ Bash    uv run --frozen pyth…  │\n ▸ Bash    git worktree add --d…  │\n ▸ Write   src/external_workloa…  │\n ▸ Bash    uv run --frozen pyth…  │\n ▸ Bash    uv run --frozen pyth…  │\n ▸ Bash    shasum -a 256 candid…  │\n                                  │\n────────────────────────────────────────────────────────────────────────────────────────────────────\n ↑/↓ PgUp/PgDn scroll · Esc stop the agent · Ctrl-C quit\n"
+},
+{
+"id": "plan",
+"title": "Approve the plan",
+"rows": [
+[
+[
+" raddle 0.7.0  │ Claude Code                                                     ◆ waiting for you  ",
+"bar"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"SESSION",
+"dim"
+],
+[
+"                          ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Agent    Claude Code             ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Agent report · turn 2",
+"h"
+]
+],
+[
+[
+" Turn     2                       ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Time     1:33                    ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" Profiling is done. The workload ran, and the numbers below    ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" Model    fable                   ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" come from this machine.                                       ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" Effort   high                    ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"                                                               ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" Mode     you approve             ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Warm latency of ",
+"b"
+],
+[
+"reference(100000)",
+"c"
+],
+[
+":",
+"b"
+],
+[
+" 15 warm calls gave a       ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" Tokens   6,842                   ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" median of 15.09 ms, with a minimum of 14.99 ms and a maximum  ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" Tools    9                       ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" of 15.21 ms.                                                  ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"                                                               ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"TOOLS",
+"dim"
+],
+[
+"                            ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"cProfile, one call:",
+"b"
+],
+[
+" 20 of 22 ms are spent inside the          ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Skill",
+"accent"
+],
+[
+"   ",
+""
+],
+[
+"raddle-accelerate",
+"dim"
+],
+[
+"      ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" per-element loop in ",
+""
+],
+[
+"reference",
+"c"
+],
+[
+". Building the array takes 1     ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"raddle doctor --json",
+"dim"
+],
+[
+"   ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ms.                                                           ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Read",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"                                                               ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Read",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Proposed plan:",
+"b"
+],
+[
+"                                                ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"ls -R .raddle exampl…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"                                                               ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"raddle doctor --work…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • ",
+""
+],
+[
+"Idea:",
+"b"
+],
+[
+" replace the loop with one vectorized call,            ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv sync --frozen",
+"dim"
+],
+[
+"       ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   ",
+""
+],
+[
+"np.square(np.arange(size, dtype=np.float64))",
+"c"
+],
+[
+".               ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • ",
+""
+],
+[
+"Validation, before any timing:",
+"b"
+],
+[
+" exact equality with          ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   ",
+""
+],
+[
+"reference",
+"c"
+],
+[
+" for ",
+""
+],
+[
+"size=100000",
+"c"
+],
+[
+", with zero tolerance. Sizes ",
+""
+],
+[
+"0",
+"c"
+],
+[
+", ",
+""
+],
+[
+"1",
+"c"
+],
+[
+"  ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   and ",
+""
+],
+[
+"2",
+"c"
+],
+[
+" are extra checks.                                     ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • ",
+""
+],
+[
+"Benchmark:",
+"b"
+],
+[
+" the approved timing boundary, with a fresh       ",
+""
+],
+[
+"┃",
+"accent"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   baseline and candidate on this machine.                     ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • ",
+""
+],
+[
+"Scope:",
+"b"
+],
+[
+" one candidate in an isolated worktree under          ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   ",
+""
+],
+[
+".raddle/worktrees/",
+"c"
+],
+[
+". ",
+""
+],
+[
+"reference",
+"c"
+],
+[
+" stays untouched.              ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • ",
+""
+],
+[
+"Budget:",
+"b"
+],
+[
+" one candidate, and one revision if validation       ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"────────────────────────────────────────────────────────────────────────────────────────────────────",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"↑/↓ scroll · ←/→ choose · Enter confirm · a c d f",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+" Approve and continue ",
+"sel"
+],
+[
+"  ",
+""
+],
+[
+" Request changes ",
+"b"
+],
+[
+"  ",
+""
+],
+[
+" Decline ",
+"b"
+],
+[
+"  ",
+""
+],
+[
+" End session ",
+"b"
+]
+]
+],
+"text": " raddle 0.7.0  │ Claude Code                                                     ◆ waiting for you  \n SESSION                          │\n Agent    Claude Code             │ Agent report · turn 2\n Turn     2                       │\n Time     1:33                    │ Profiling is done. The workload ran, and the numbers below    ┃\n Model    fable                   │ come from this machine.                                       ┃\n Effort   high                    │                                                               ┃\n Mode     you approve             │ Warm latency of reference(100000): 15 warm calls gave a       ┃\n Tokens   6,842                   │ median of 15.09 ms, with a minimum of 14.99 ms and a maximum  ┃\n Tools    9                       │ of 15.21 ms.                                                  ┃\n                                  │                                                               ┃\n TOOLS                            │ cProfile, one call: 20 of 22 ms are spent inside the          ┃\n ▸ Skill   raddle-accelerate      │ per-element loop in reference. Building the array takes 1     ┃\n ▸ Bash    raddle doctor --json   │ ms.                                                           ┃\n ▸ Read    src/external_workloa…  │                                                               ┃\n ▸ Read    src/external_workloa…  │ Proposed plan:                                                ┃\n ▸ Bash    ls -R .raddle exampl…  │                                                               ┃\n ▸ Bash    raddle doctor --work…  │ • Idea: replace the loop with one vectorized call,            ┃\n ▸ Bash    uv sync --frozen       │   np.square(np.arange(size, dtype=np.float64)).               ┃\n ▸ Bash    uv run --frozen pyth…  │ • Validation, before any timing: exact equality with          ┃\n ▸ Bash    uv run --frozen pyth…  │   reference for size=100000, with zero tolerance. Sizes 0, 1  ┃\n                                  │   and 2 are extra checks.                                     ┃\n                                  │ • Benchmark: the approved timing boundary, with a fresh       ┃\n                                  │   baseline and candidate on this machine.                     │\n                                  │ • Scope: one candidate in an isolated worktree under          │\n                                  │   .raddle/worktrees/. reference stays untouched.              │\n                                  │ • Budget: one candidate, and one revision if validation       │\n────────────────────────────────────────────────────────────────────────────────────────────────────\n ↑/↓ scroll · ←/→ choose · Enter confirm · a c d f\n  Approve and continue    Request changes    Decline    End session "
+},
+{
+"id": "final",
+"title": "Run another loop, or wrap up",
+"rows": [
+[
+[
+" raddle 0.7.0  │ Claude Code                                                     ◆ waiting for you  ",
+"bar"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"SESSION",
+"dim"
+],
+[
+"                          ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Agent    Claude Code             ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Agent report · turn 3",
+"h"
+]
+],
+[
+[
+" Turn     3                       ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Time     2:29                    ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" The candidate passed validation and the benchmark, and it is    ",
+""
+]
+],
+[
+[
+" Model    fable                   ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" the accepted incumbent. Nothing has been committed or           ",
+""
+]
+],
+[
+[
+" Effort   high                    ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" pushed.                                                         ",
+""
+]
+],
+[
+[
+" Mode     you approve             ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Tokens   10,333                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Validation (ran before the benchmark)",
+"b"
+]
+],
+[
+[
+" Tools    14                      ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • Status ",
+""
+],
+[
+"matched",
+"c"
+],
+[
+" under ",
+""
+],
+[
+"square.exact.v1",
+"c"
+],
+[
+", with zero tolerance.    ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"TOOLS",
+"dim"
+],
+[
+"                            ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • 100,000 values compared, with a maximum absolute and          ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Skill",
+"accent"
+],
+[
+"   ",
+""
+],
+[
+"raddle-accelerate",
+"dim"
+],
+[
+"      ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"   relative error of 0.0.                                        ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"raddle doctor --json",
+"dim"
+],
+[
+"   ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • Shape and dtype matched.                                      ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Read",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Read",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Measurements on this machine",
+"b"
+],
+[
+" (1 warm-up, 3 repeats, end to      ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"ls -R .raddle exampl…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" end, allocation included)                                       ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"raddle doctor --work…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv sync --frozen",
+"dim"
+],
+[
+"       ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • Baseline median: 15.13 ms.                                    ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" • Candidate median: 64.4 µs.                                    ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"git worktree add --d…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Evidence:",
+"b"
+],
+[
+" ",
+""
+],
+[
+".raddle/campaigns/square-batch-1/",
+"c"
+],
+[
+" holds the           ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Write",
+"accent"
+],
+[
+"   ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ledger, the candidate snapshot and the packaged artifact.       ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Adoption:",
+"b"
+],
+[
+" ",
+""
+],
+[
+"candidate.py",
+"c"
+],
+[
+" already holds the accepted bytes, so     ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"shasum -a 256 candid…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" the adoption diff is empty. No caller uses ",
+""
+],
+[
+"candidate.run",
+"c"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" yet.                                                            ",
+""
+]
+],
+[
+[
+"────────────────────────────────────────────────────────────────────────────────────────────────────",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"↑/↓ scroll · ←/→ choose · Enter confirm · a c d f",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+" Run another loop ",
+"sel"
+],
+[
+"  ",
+""
+],
+[
+" Request changes ",
+"b"
+],
+[
+"  ",
+""
+],
+[
+" Decline ",
+"b"
+],
+[
+"  ",
+""
+],
+[
+" Wrap up ",
+"b"
+]
+]
+],
+"text": " raddle 0.7.0  │ Claude Code                                                     ◆ waiting for you  \n SESSION                          │\n Agent    Claude Code             │ Agent report · turn 3\n Turn     3                       │\n Time     2:29                    │ The candidate passed validation and the benchmark, and it is    \n Model    fable                   │ the accepted incumbent. Nothing has been committed or           \n Effort   high                    │ pushed.                                                         \n Mode     you approve             │\n Tokens   10,333                  │ Validation (ran before the benchmark)\n Tools    14                      │\n                                  │ • Status matched under square.exact.v1, with zero tolerance.    \n TOOLS                            │ • 100,000 values compared, with a maximum absolute and          \n ▸ Skill   raddle-accelerate      │   relative error of 0.0.                                        \n ▸ Bash    raddle doctor --json   │ • Shape and dtype matched.                                      \n ▸ Read    src/external_workloa…  │\n ▸ Read    src/external_workloa…  │ Measurements on this machine (1 warm-up, 3 repeats, end to      \n ▸ Bash    ls -R .raddle exampl…  │ end, allocation included)                                       \n ▸ Bash    raddle doctor --work…  │\n ▸ Bash    uv sync --frozen       │ • Baseline median: 15.13 ms.                                    \n ▸ Bash    uv run --frozen pyth…  │ • Candidate median: 64.4 µs.                                    \n ▸ Bash    uv run --frozen pyth…  │\n ▸ Bash    git worktree add --d…  │ Evidence: .raddle/campaigns/square-batch-1/ holds the           \n ▸ Write   src/external_workloa…  │ ledger, the candidate snapshot and the packaged artifact.       \n ▸ Bash    uv run --frozen pyth…  │\n ▸ Bash    uv run --frozen pyth…  │ Adoption: candidate.py already holds the accepted bytes, so     \n ▸ Bash    shasum -a 256 candid…  │ the adoption diff is empty. No caller uses candidate.run\n                                  │ yet.                                                            \n────────────────────────────────────────────────────────────────────────────────────────────────────\n ↑/↓ scroll · ←/→ choose · Enter confirm · a c d f\n  Run another loop    Request changes    Decline    Wrap up "
+},
+{
+"id": "summary",
+"title": "Read the evidence",
+"rows": [
+[
+[
+" raddle 0.7.0  │ Claude Code                                                                  done  ",
+"bar"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"SESSION",
+"dim"
+],
+[
+"                          ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Agent    Claude Code             ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Session summary",
+"h"
+]
+],
+[
+[
+" Turn     3                       ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" Time     2:29                    ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Agent",
+"dim"
+],
+[
+"         Claude Code · 3 turn(s) · 2 approval(s) · 0       ",
+""
+]
+],
+[
+[
+" Model    fable                   ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"               change request(s) · 0 decline(s)                  ",
+""
+]
+],
+[
+[
+" Effort   high                    ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Setup",
+"dim"
+],
+[
+"         fable · high · you approved each step             ",
+""
+]
+],
+[
+[
+" Mode     you approve             ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Time",
+"dim"
+],
+[
+"          2m 29s                                            ",
+""
+]
+],
+[
+[
+" Tokens   10,333                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Tokens",
+"dim"
+],
+[
+"        64 in · 10,269 out · 1,305,389 cached · $1.56     ",
+""
+]
+],
+[
+[
+" Tools    14                      ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"               reported                                          ",
+""
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Tools",
+"dim"
+],
+[
+"         14 calls · Bash × 10, Read × 2, Skill × 1, Write  ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"TOOLS",
+"dim"
+],
+[
+"                            ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"               × 1                                               ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Skill",
+"accent"
+],
+[
+"   ",
+""
+],
+[
+"raddle-accelerate",
+"dim"
+],
+[
+"      ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"raddle doctor --json",
+"dim"
+],
+[
+"   ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Campaign",
+"dim"
+],
+[
+"      external-square                                   ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Read",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Baseline",
+"dim"
+],
+[
+"      15.13 ms median · 3 repeats · scope end_to_end    ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Read",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Change",
+"dim"
+],
+[
+"        ",
+""
+],
+[
+"accepted · validated before timing · 64.4 µs",
+"good"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"ls -R .raddle exampl…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"               ",
+""
+],
+[
+"median",
+"good"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"raddle doctor --work…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Result",
+"dim"
+],
+[
+"        ",
+""
+],
+[
+"235.0× faster than the baseline · this machine,",
+"good"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv sync --frozen",
+"dim"
+],
+[
+"       ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"               ",
+""
+],
+[
+"this workload",
+"good"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Artifact",
+"dim"
+],
+[
+"      packaged with evidence                            ",
+""
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"               ",
+""
+],
+[
+"These numbers describe one run on this machine.",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"git worktree add --d…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+"               ",
+""
+],
+[
+"They do not predict other workloads.",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Write",
+"accent"
+],
+[
+"   ",
+""
+],
+[
+"src/external_workloa…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Receipt",
+"dim"
+],
+[
+"       ",
+""
+],
+[
+".raddle/sessions/20261210T101500Z.json",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+],
+[
+" ",
+""
+],
+[
+"Resume",
+"dim"
+],
+[
+"        ",
+""
+],
+[
+"raddle start --resume",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"uv run --frozen pyth…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"▸ Bash",
+"accent"
+],
+[
+"    ",
+""
+],
+[
+"shasum -a 256 candid…",
+"dim"
+],
+[
+"  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"                                  ",
+""
+],
+[
+"│",
+"dim"
+]
+],
+[
+[
+"────────────────────────────────────────────────────────────────────────────────────────────────────",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+"←/→ choose · Enter confirm · q exit",
+"dim"
+]
+],
+[
+[
+" ",
+""
+],
+[
+" Exit ",
+"sel"
+],
+[
+"  ",
+""
+],
+[
+" Save report to a file ",
+"b"
+],
+[
+"  ",
+""
+],
+[
+" Create a pull request ",
+"b"
+]
+]
+],
+"text": " raddle 0.7.0  │ Claude Code                                                                  done  \n SESSION                          │\n Agent    Claude Code             │ Session summary\n Turn     3                       │\n Time     2:29                    │ Agent         Claude Code · 3 turn(s) · 2 approval(s) · 0       \n Model    fable                   │               change request(s) · 0 decline(s)                  \n Effort   high                    │ Setup         fable · high · you approved each step             \n Mode     you approve             │ Time          2m 29s                                            \n Tokens   10,333                  │ Tokens        64 in · 10,269 out · 1,305,389 cached · $1.56     \n Tools    14                      │               reported                                          \n                                  │ Tools         14 calls · Bash × 10, Read × 2, Skill × 1, Write  \n TOOLS                            │               × 1                                               \n ▸ Skill   raddle-accelerate      │\n ▸ Bash    raddle doctor --json   │ Campaign      external-square                                   \n ▸ Read    src/external_workloa…  │ Baseline      15.13 ms median · 3 repeats · scope end_to_end    \n ▸ Read    src/external_workloa…  │ Change        accepted · validated before timing · 64.4 µs\n ▸ Bash    ls -R .raddle exampl…  │               median\n ▸ Bash    raddle doctor --work…  │ Result        235.0× faster than the baseline · this machine,\n ▸ Bash    uv sync --frozen       │               this workload\n ▸ Bash    uv run --frozen pyth…  │ Artifact      packaged with evidence                            \n ▸ Bash    uv run --frozen pyth…  │               These numbers describe one run on this machine.\n ▸ Bash    git worktree add --d…  │               They do not predict other workloads.\n ▸ Write   src/external_workloa…  │ Receipt       .raddle/sessions/20261210T101500Z.json\n ▸ Bash    uv run --frozen pyth…  │ Resume        raddle start --resume\n ▸ Bash    uv run --frozen pyth…  │\n ▸ Bash    shasum -a 256 candid…  │\n                                  │\n────────────────────────────────────────────────────────────────────────────────────────────────────\n ←/→ choose · Enter confirm · q exit\n  Exit    Save report to a file    Create a pull request "
+}
+]
+}

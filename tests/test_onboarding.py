@@ -160,7 +160,7 @@ def test_secure_launch_and_dry_run(
         return 7
 
     monkeypatch.setattr("raddle.agent.subprocess.call", launch)
-    assert main(["start", "--target", str(tmp_path)]) == 7
+    assert main(["start", "--direct", "--target", str(tmp_path)]) == 7
     assert calls == [(command, tmp_path)]
     path = agent.config_path(tmp_path)
     path.write_text(json.dumps(config | {"api_key": "secret"}))
