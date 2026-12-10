@@ -10,7 +10,7 @@ from scripted import ScriptedScreen
 
 from raddle import permission, ui
 from raddle.markdown import render
-from raddle.runtime import Event, Runtime, Turn, build
+from raddle.runtime import ClaudeRuntime, Event, Runtime, Turn
 
 
 def plain(lines: list[list[tuple[str, str]]]) -> list[str]:
@@ -109,7 +109,9 @@ def test_permission_asks_open_a_dialog_and_the_answer_returns() -> None:
     )
     terminal = ui.Terminal(screen, "0.7.0")
     results: list[dict[str, object]] = []
-    turn = terminal.run_turn(make_runner(results), build("claude"), Path("."), "go", "")
+    turn = terminal.run_turn(
+        make_runner(results), ClaudeRuntime("/bin/claude"), Path("."), "go", ""
+    )
     assert turn.message == "Done."
     assert "curl https://example.invalid" in "\n".join(screen.frames)
     # The second curl was covered by "allow for the session": no second dialog.
@@ -121,7 +123,9 @@ def test_denying_a_permission_tells_the_agent() -> None:
     screen = ScriptedScreen([("asks to use Bash", "n"), ("asks to use Bash", "n")])
     terminal = ui.Terminal(screen, "0.7.0")
     results: list[dict[str, object]] = []
-    terminal.run_turn(make_runner(results), build("claude"), Path("."), "go", "")
+    terminal.run_turn(
+        make_runner(results), ClaudeRuntime("/bin/claude"), Path("."), "go", ""
+    )
     assert [r["behavior"] for r in results] == ["deny", "deny"]
     assert "denied" in str(results[0]["message"])
     assert terminal.permissions["denied"] == 2
