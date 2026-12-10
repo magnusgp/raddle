@@ -1,6 +1,6 @@
 # Support
 
-- **A question or an idea:** open a [GitHub issue](https://github.com/raddl3/raddle/issues/new/choose).
+- **A question or an idea:** open a [GitHub issue](https://github.com/magnusgp/raddle/issues/new/choose).
 - **A bug:** use the bug form. Include `raddle --version`, your agent, your OS and the output of `raddle doctor`.
 - **A security problem:** do not open an issue. Follow [SECURITY.md](SECURITY.md).
 

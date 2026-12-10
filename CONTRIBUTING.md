@@ -7,7 +7,7 @@ Thank you for helping. Small, focused pull requests are easiest to review.
 Install [uv](https://docs.astral.sh/uv/) and [Task](https://taskfile.dev/).
 
 ```sh
-git clone https://github.com/raddl3/raddle.git
+git clone https://github.com/magnusgp/raddle.git
 cd raddle
 task bootstrap
 ```

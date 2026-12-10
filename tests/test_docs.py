@@ -9,7 +9,7 @@ from raddle import __version__
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "docs" / "media"
 QUICKSTART = (
-    "uv tool install --python 3.12 git+https://github.com/raddl3/raddle"
+    "uv tool install --python 3.12 git+https://github.com/magnusgp/raddle"
     f"@v{__version__}\nraddle init\nraddle start\n"
 )
 

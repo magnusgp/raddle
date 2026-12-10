@@ -4,7 +4,7 @@ title: Raddle
 type: software
 version: 0.7.0
 license: Apache-2.0
-repository-code: https://github.com/raddl3/raddle
+repository-code: https://github.com/magnusgp/raddle
 abstract: >-
   Raddle helps a coding agent speed up an existing computation. It checks each
   change against the original and measures the time.

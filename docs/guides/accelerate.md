@@ -8,7 +8,7 @@ Nothing starts until you run `raddle start`, and full auto is opt-in.
 1. **Set up and start.** Install the pinned public tool in your existing repository:
 
    ```sh
-   uv tool install --python 3.12 git+https://github.com/raddl3/raddle@v0.7.0
+   uv tool install --python 3.12 git+https://github.com/magnusgp/raddle@v0.7.0
    raddle init
    raddle start
    ```

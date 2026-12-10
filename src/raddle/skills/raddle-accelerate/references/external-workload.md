@@ -1,7 +1,7 @@
 # When the workload has no adapter
 
-Use the [complete example](https://github.com/raddl3/raddle/tree/main/examples/external-workload)
-and [callback guide](https://github.com/raddl3/raddle/blob/main/docs/guides/external-workload.md).
+Use the [complete example](https://github.com/magnusgp/raddle/tree/main/examples/external-workload)
+and [callback guide](https://github.com/magnusgp/raddle/blob/main/docs/guides/external-workload.md).
 
 First lock the target using [scoping.md](scoping.md) and record user approval.
 Preserve reference source/revision and representative input/case/policy identities.
