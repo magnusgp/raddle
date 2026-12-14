@@ -2,63 +2,119 @@
 
 Raddle comes to your repository. Source code and workload data stay in your
 environment; no upload to Raddle is required. A coding agent or engineer
-inspects the project and creates candidates. Initialization installs guidance.
-Nothing starts until you run `raddle start`, and full auto is opt-in.
+inspects the project and creates candidates. The first session installs guidance.
+Nothing starts until you run `raddle`, and full auto is opt-in.
 
 1. **Set up and start.** Install the pinned public tool in your existing repository:
 
    ```sh
-   uv tool install --python 3.12 git+https://github.com/magnusgp/raddle@v0.7.0
-   raddle init
-   raddle start
+   uv tool install --python 3.12 git+https://github.com/magnusgp/raddle@v0.9.0
+   raddle
    ```
 
-   `raddle init` detects Codex and Claude Code on PATH and records launch choices
-   in `.raddle/agent.json`. `raddle start` opens the guided session. It asks you to
-   choose the agent, its model and effort, confirm the project, choose a workload
-   and choose how the session runs. It shows what the agent may do, then starts.
+   `raddle` opens the guide for this repo. On first use it asks you to choose the
+   agent, confirms the project, adds the Raddle skill and starts a session. On later
+   use it shows Start, Resume, Stats and Help, and hides the entries that have
+   nothing to show. The same flow runs from `raddle start`.
+
+   Setup asks for the agent, the project, the workload, the model, the effort, an
+   optional Claude Advisor, the Raddle workflow and the agent tool permissions. It
+   shows both approval settings on the review screen, then starts.
+
+   - **Raddle workflow.** Review each step, or full auto. This decides who approves
+     the target, the plan and adoption.
+   - **Agent tool permissions.** What Claude Code or Codex may do without asking.
+     Claude Code offers *Accept edits, ask for other tools* and, when the installed
+     build lists it, native *Claude Auto*. Raddle passes `--permission-mode` on start
+     and on resume, keeps its allowlist, and shows the mode that Claude Code
+     reports. If the mode differs from the request, Raddle tells you. Codex offers
+     a `workspace-write` or `read-only` sandbox. Codex runs without approval prompts
+     in a headless turn, and it does not report its mode back.
+   - **Advisor (Claude Code only).** Raddle offers the step. It passes your choice
+     only when `claude --help` lists an Advisor option. Otherwise your own Claude
+     Code setting applies, and Raddle says so.
+
    The agent works one turn at a time. After each turn, Raddle shows the agent's
    message and asks you to approve, request changes, decline or end the session.
    In full auto, Raddle answers for you and loops until the agent finds no more
-   improvements. A summary closes the session. From it you can save a report or
-   create a pull request. `raddle start --resume` continues a saved session.
-   `start` requires a terminal. Use the arrow keys to move, Enter to confirm, and
-   PgUp and PgDn to scroll a report.
-   The agent uses its own sign-in. Raddle stores no credentials.
+   improvements. A summary closes the session. It shows the result of every
+   selected workload first, then the numbers about the run. From it you can save a
+   report or create a pull request.
+
+   | Command | What it does |
+   | --- | --- |
+   | `raddle` | Open the guide. |
+   | `raddle start` | Start a new session. |
+   | `raddle resume` | Pick a saved session of this repo: name, date, agent, status. |
+   | `raddle resume --last` | Reopen the most recently active session. |
+   | `raddle stats` | Browse saved results by workload. In a script it prints Markdown. |
+
+   **Resume reopens the screen.** Raddle saves the open question, the latest
+   replies, the queue, the results and the agent time. A saved approval (target,
+   plan or adoption) comes back as the same proposal and waits for you. It sends
+   no turn. A finished session reopens its summary. If the agent was working
+   when Raddle stopped, Raddle shows where the turn stopped and which files
+   changed, then lets you continue from that point. Old receipts keep what they
+   have: the queue, the results and the counters. They cannot show the question
+   that was open, and Raddle says so before it starts anything.
+
+   **Run another round.** The summary offers it. Pick the workload. Raddle keeps
+   the session and every earlier result. The current project state is the new
+   baseline. Forge's `next_loop` needs the earlier campaign's packaged artifact,
+   because it ties the new campaign to the verified winner of the old one. Without
+   that artifact the round starts a fresh, freshly measured campaign.
+
+   **Agent time** counts the time the agent works, including tool runs. It leaves
+   out setup, waits for your answer, time between sessions and time on the
+   summary.
+   | `raddle help` | Show the commands and where to get help. |
+
+   The guided commands need a terminal. In a script, `raddle help`, `raddle stats`
+   and `raddle doctor` still work, and `raddle start --dry-run` prints the first
+   turn as JSON. `raddle init` and `raddle start --resume` no longer exist.
+
+   **Several workloads.** Ask the agent to find workloads. It returns one to four
+   options. Each shows a short name, what will run, why it matters and the total
+   runtime, marked *measured*, *estimated* or *unknown*. Raddle lists them by likely
+   impact and shows one line on each ranking. Select one or more. Raddle runs them
+   in order and records the reference revision and the checks of each one. If an
+   earlier workload changed files, Raddle asks the agent to measure the next
+   baseline again and records that. The queue is saved. A resumed session continues
+   from the interrupted step and keeps finished results. The final report lists
+   every selected workload, including failed, skipped and no-improvement ones.
+
+   **Names.** A session gets a short name from the selected workload, such as
+   `sleep-workload`. The agent may refine it in its final report. The name is
+   separate from the stable session ID (the receipt file name) and from the
+   agent's conversation ID.
+
+   **Stats stay local.** `raddle stats` reads the receipts in `.raddle/sessions/`. It
+   groups measurements only when the workload, the inputs and the timing scope
+   match. It never multiplies speedups across sessions, and a resumed session
+   counts once.
 
    Use `raddle start --direct` to open the agent's own interactive session instead.
+   It needs the agent defaults that the guided setup saves in `.raddle/agent.json`.
 
    Codex skills install in `.agents/skills/raddle-accelerate/`; Claude Code skills
-   install in `.claude/skills/raddle-accelerate/`. Existing `raddle agent init
-   --agent ...` remains a skill-only installer. It does not create launch settings.
-
-   Script equivalent:
-
-   ```sh
-   raddle init --non-interactive --agent codex --backend default
-   raddle doctor --json
-   raddle start --dry-run
-   ```
+   install in `.claude/skills/raddle-accelerate/`. `raddle agent init --agent ...`
+   remains a skill-only installer. It does not create launch settings.
 
    Use `--target PATH` for an explicit project root. Guided commands use the current
-   directory by default, so run them at the intended repository root. `init --dry-run`
-   writes nothing. `start --dry-run` prints the first turn's JSON argument array without starting it.
-   Inspect `.raddle/agent.json`; changing choices requires `init --reconfigure`.
-   Omitted noninteractive choices preserve existing choices for the same runtime;
-   `--model default --effort default` clears overrides. CLI launch overrides take
-   precedence over native runtime settings; empty values inherit them. The file
-   accepts only agent/backend/model/effort, never keys, endpoints or arbitrary flags.
-   Ignore generated campaigns according to project conventions; keep reviewed
-   launch configuration if useful. Setup does not edit your Git ignore or app files.
+   directory by default, so run them at the intended repository root.
+   `start --dry-run` prints the first turn's JSON argument array without starting it.
+   `.raddle/agent.json` accepts only agent/backend/model/effort, never keys,
+   endpoints or arbitrary flags. Setup does not edit your tracked files. It adds
+   `.raddle/` to `.git/info/exclude`.
 
    Supported combinations:
 
    | Runtime | Backend | Model override | Effort override |
    | --- | --- | --- | --- |
    | Codex | Existing runtime configuration (`default`) | Exact identifier in the runtime's local `models_cache.json` catalog | low/medium/high when that explicit catalogued model declares support |
-   | Claude Code | Existing runtime configuration (`default`) | Inherit runtime model in `raddle init`; `raddle start` offers fable, opus, sonnet and haiku | low to max if installed CLI exposes `--effort`; model must support it |
+   | Claude Code | Existing runtime configuration (`default`) | Inherit runtime model; Raddle offers fable, opus, sonnet and haiku | low to max if installed CLI exposes `--effort`; model must support it |
 
-   Codex overrides use `--model` and `--config model_reasoning_effort=...`.
+   Codex overrides use `--model` and `-c model_reasoning_effort=...`.
    Claude effort uses `--effort`. Native runtime catalogs/settings are authoritative;
    no Raddle model catalog or hardcoded model default exists. A cached listing is
    not a live availability/authentication check: the runtime rejects inaccessible
@@ -67,7 +123,7 @@ Nothing starts until you run `raddle start`, and full auto is opt-in.
    Unverified identifiers, including arbitrary capitalization, are rejected.
 
    Explicit `--backend openrouter`, `ollama`, `lmstudio`, and custom endpoints are
-   unsupported in v0.7.0. Existing native backend configuration may be inherited;
+   unsupported in v0.9.0. Existing native backend configuration may be inherited;
    Raddle does not verify third-party routing compatibility and cannot promise it
    works. Configure and test it directly in the runtime before selecting default.
    No provider authentication/configuration is copied into the project.
@@ -174,13 +230,13 @@ Decline stops the proposed action and preserves existing evidence.
 
 ## Upgrade from v0.5.0
 
-Upgrade the pinned tool, then run `raddle init`. Existing Forge targets, contracts,
+Upgrade the pinned tool, then run `raddle`. Existing Forge targets, contracts,
 ledgers, artifacts and loop lineage need no migration. Skill-only users can keep
 using their agent and the installed skill without `start`.
 
 A differing installed skill is protected even if it came from an older Raddle
 release. Compare it with `raddle agent init --target /path/to/empty-review-directory`
 to review the new bundle. Back up and deliberately move the old installed skill
-folder after review, then rerun `raddle init`; merge your custom instructions by
-hand. `--reconfigure` changes launch choices only and never overwrites skill files.
+folder after review, then run `raddle` again; merge your custom instructions by
+hand. Raddle never overwrites skill files.
 No historical campaign or evidence is rewritten.

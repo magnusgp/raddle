@@ -2,7 +2,7 @@
 
 General: `raddle doctor --json`. The tool environment differs from the application's
 locked environment. Diagnose BLOCKED setup checks; do not install/repair automatically.
-Legacy skill-only installs have no launch config: use `raddle init` for guided launch,
+Legacy skill-only installs have no launch config: run `raddle` for the guided launch,
 or verify the already running agent and document that setup-only blocker.
 
 After explicit target approval, inspect its invocation, dependency lock, configuration,

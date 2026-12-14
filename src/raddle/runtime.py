@@ -8,7 +8,9 @@ inspects credentials.
 
 from __future__ import annotations
 
+import functools
 import json
+import re
 import shutil
 import subprocess  # nosec B404 # argv arrays only, no shell
 import threading
@@ -65,7 +67,7 @@ class Usage:
 
 @dataclass(frozen=True)
 class Event:
-    kind: str  # session | message | tool | turn_end
+    kind: str  # session | mode | message | tool | turn_end
     text: str = ""
     tool: str = ""
     session_id: str = ""
@@ -82,6 +84,7 @@ class Turn:
     tools: Counter[str] = field(default_factory=Counter)
     ok: bool = True
     error: str = ""
+    mode: str = ""  # the permission mode that the provider reported, if any
 
 
 def _int(value: object) -> int:
@@ -92,18 +95,105 @@ def _summary(tool: str, arguments: Mapping[str, Any]) -> str:
     for key in ("command", "file_path", "pattern", "path", "skill", "description"):
         value = arguments.get(key)
         if isinstance(value, str) and value:
-            return value.replace("\n", " ")
+            return value[:20_000]  # complete; the interface wraps and redacts it
     return ""
+
+
+@dataclass(frozen=True)
+class ToolOption:
+    """One setting for what the agent may do without asking."""
+
+    value: str
+    label: str
+    detail: str
+
+
+@dataclass(frozen=True)
+class Capabilities:
+    """What the installed agent says it supports in ``--help``."""
+
+    permission_modes: tuple[str, ...] = ()
+    advisor: bool = False
+
+
+@functools.cache
+def capabilities(binary: str, name: str) -> Capabilities:
+    """Read the installed agent's own help. Unreadable help means no support."""
+    try:
+        result = subprocess.run(  # nosec B603 # fixed flags, argv list, no shell
+            [binary, "--help"], capture_output=True, text=True, timeout=15, check=False
+        )
+    except (OSError, subprocess.SubprocessError):
+        return Capabilities()
+    text = result.stdout
+    if name != "claude":
+        return Capabilities()
+    modes: tuple[str, ...] = ()
+    start = text.find("--permission-mode")
+    if start >= 0:
+        chunk = " ".join(text[start : start + 500].split())
+        match = re.search(r"choices: ([^)]*)\)", chunk)
+        if match:
+            modes = tuple(re.findall(r'"([A-Za-z]+)"', match.group(1)))
+    return Capabilities(modes, "--advisor" in text)
+
+
+CLAUDE_MODES = {
+    "acceptEdits": ToolOption(
+        "acceptEdits",
+        "Accept edits, ask for other tools",
+        "Claude edits files in this project. Anything outside the allowlist "
+        "opens a dialog in Raddle.",
+    ),
+    "auto": ToolOption(
+        "auto",
+        "Claude Auto",
+        "Claude decides which actions are safe. Raddle still shows every "
+        "request that Claude passes on, and the allowlist still applies.",
+    ),
+}
+CODEX_MODES = {
+    "workspace-write": ToolOption(
+        "workspace-write",
+        "Workspace write",
+        "Codex edits this project and runs commands in its sandbox. It never "
+        "asks during a turn.",
+    ),
+    "read-only": ToolOption(
+        "read-only",
+        "Read only",
+        "Codex reads this project and cannot change files. Use it to inspect and plan.",
+    ),
+}
+DEFAULT_MODE = {"claude": "acceptEdits", "codex": "workspace-write"}
+
+
+def tool_options(name: str, binary: str = "") -> list[ToolOption]:
+    """The permission settings that this agent and the installed build support."""
+    if name == "codex":
+        return list(CODEX_MODES.values())
+    found = capabilities(binary, name).permission_modes if binary else ()
+    return [option for key, option in CLAUDE_MODES.items() if not found or key in found]
 
 
 class Runtime:
     name = ""
     label = ""
 
-    def __init__(self, binary: str, model: str = "", effort: str = "") -> None:
+    def __init__(
+        self,
+        binary: str,
+        model: str = "",
+        effort: str = "",
+        tool_mode: str = "",
+        advisor: str = "",
+    ) -> None:
         self.binary = binary
         self.model = model
         self.effort = effort
+        self.tool_mode = tool_mode or DEFAULT_MODE.get(self.name, "")
+        self.advisor = advisor
+        self.advisor_note = ""  # what to show when no Advisor is passed
 
     def command(self, session_id: str, extra: tuple[str, ...] = ()) -> list[str]:
         raise NotImplementedError
@@ -124,7 +214,7 @@ class ClaudeRuntime(Runtime):
             "stream-json",
             "--verbose",
             "--permission-mode",
-            "acceptEdits",
+            self.tool_mode,
             "--allowedTools",
             ",".join(CLAUDE_ALLOWED_TOOLS),
         ]
@@ -134,13 +224,19 @@ class ClaudeRuntime(Runtime):
             argv += ["--model", self.model]
         if self.effort:
             argv += ["--effort", self.effort]
+        if self.advisor:
+            argv += ["--advisor", self.advisor]
         return argv + list(extra)
 
     def parse(self, line: str) -> list[Event]:
         data = _load(line)
         kind = data.get("type")
         if kind == "system" and data.get("subtype") == "init":
-            return [Event("session", session_id=str(data.get("session_id", "")))]
+            started = [Event("session", session_id=str(data.get("session_id", "")))]
+            mode = data.get("permissionMode")
+            if isinstance(mode, str) and mode:
+                started.append(Event("mode", text=mode))
+            return started
         if kind == "assistant":
             events: list[Event] = []
             for block in data.get("message", {}).get("content", []):
@@ -192,7 +288,9 @@ class CodexRuntime(Runtime):
             "--json",
             "--skip-git-repo-check",
             "-c",
-            'sandbox_mode="workspace-write"',
+            f'sandbox_mode="{self.tool_mode}"',
+            "-c",
+            'approval_policy="never"',
         ]
         if self.model:
             argv += ["--model", self.model]
@@ -247,13 +345,19 @@ def available() -> list[str]:
     return [name for name in RUNTIMES if shutil.which(name)]
 
 
-def build(name: str, model: str = "", effort: str = "") -> Runtime:
+def build(
+    name: str,
+    model: str = "",
+    effort: str = "",
+    tool_mode: str = "",
+    advisor: str = "",
+) -> Runtime:
     binary = shutil.which(name)
     if name not in RUNTIMES or binary is None:
         raise ValueError(
             f"{name} is unavailable; install it and authenticate separately"
         )
-    return RUNTIMES[name](binary, model, effort)
+    return RUNTIMES[name](binary, model, effort, tool_mode, advisor)
 
 
 def run_turn(
@@ -297,6 +401,8 @@ def run_turn(
                 on_event(event)
                 if event.kind == "session" and event.session_id:
                     turn.session_id = event.session_id
+                elif event.kind == "mode":
+                    turn.mode = event.text
                 elif event.kind == "message" and event.text.strip():
                     messages.append(event.text)
                 elif event.kind == "tool":

@@ -6,53 +6,78 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from raddle import __version__
-from raddle.agent import choose, setup, start
+from raddle import __version__, guide, stats, statsview
 from raddle.agent import init as agent_init
+from raddle.agent import start
 from raddle.artifact import create_artifact
 from raddle.contracts import TimingScope
 from raddle.cupy_backend import BackendUnavailable
 from raddle.preflight import readiness, report
 from raddle.registry import get_accelerator, list_accelerators
-from raddle.tui import preview
-from raddle.tui import run as tui_run
+from raddle.sessions import resumable
+from raddle.tui import home, preview, resume, stats_screen
+from raddle.tui import start as tui_start
+
+LEGACY = {
+    "init": "`raddle init` is gone. Run `raddle`. It sets up this repo on first use.",
+}
+
+
+def _interactive() -> bool:
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def _needs_terminal(command: str) -> int:
+    print(f"raddle {command}: " + guide.NEEDS_TERMINAL, file=sys.stderr)
+    return 2
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="raddle")
+    args_in = list(sys.argv[1:] if argv is None else argv)
+    if args_in and args_in[0] in LEGACY:
+        print(LEGACY[args_in[0]], file=sys.stderr)
+        return 2
+    if args_in[:1] == ["start"] and "--resume" in args_in:
+        print(
+            "`raddle start --resume` is gone. Run `raddle resume`, or "
+            "`raddle resume --last`.",
+            file=sys.stderr,
+        )
+        return 2
+    parser = argparse.ArgumentParser(
+        prog="raddle",
+        description="Make existing code faster with the coding agent you already use.",
+        epilog=guide.help_text(),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--version", action="version", version=f"raddle {__version__}")
-    commands = parser.add_subparsers(dest="command", required=True)
-    agent_parser = commands.add_parser("agent", help="Set up a local coding agent")
+    parser.add_argument("--target", type=Path, default=None, help=argparse.SUPPRESS)
+    commands = parser.add_subparsers(dest="command", required=False)
+    commands.add_parser("help", help="Show the commands and where to get help")
+    stats_parser = commands.add_parser("stats", help="Show saved results by workload")
+    stats_parser.add_argument("--target", type=Path, default=Path.cwd())
+    agent_parser = commands.add_parser("agent", help="Install the Raddle skill")
     agent_commands = agent_parser.add_subparsers(dest="agent_command", required=True)
     init_parser = agent_commands.add_parser("init", help="Install the Raddle skill")
     init_parser.add_argument("--target", type=Path, help="Project root")
     init_parser.add_argument("--agent", choices=("codex", "claude"))
     init_parser.add_argument("--dry-run", action="store_true")
-    setup_parser = commands.add_parser(
-        "init", help="Configure a coding agent and install the skill"
-    )
-    setup_parser.add_argument("--target", type=Path, default=Path.cwd())
-    setup_parser.add_argument("--agent", choices=("codex", "claude"))
-    setup_parser.add_argument("--backend")
-    setup_parser.add_argument("--model")
-    setup_parser.add_argument("--effort")
-    setup_parser.add_argument("--non-interactive", action="store_true")
-    setup_parser.add_argument("--reconfigure", action="store_true")
-    setup_parser.add_argument("--dry-run", action="store_true")
-    start_parser = commands.add_parser("start", help="Start the guided session")
+    start_parser = commands.add_parser("start", help="Start a new session")
     start_parser.add_argument("--target", type=Path, default=Path.cwd())
     start_parser.add_argument("--agent", choices=("codex", "claude"))
-    start_parser.add_argument(
-        "--resume",
-        action="store_true",
-        help="Continue a saved session, or run one more loop after it ended",
-    )
     start_parser.add_argument(
         "--direct",
         action="store_true",
         help="Open the agent's own interactive session instead of the guided one",
     )
     start_parser.add_argument("--dry-run", action="store_true")
+    resume_parser = commands.add_parser(
+        "resume", help="Continue a saved session from this repo"
+    )
+    resume_parser.add_argument("--target", type=Path, default=Path.cwd())
+    resume_parser.add_argument(
+        "--last", action="store_true", help="Continue the most recent session"
+    )
     doctor = commands.add_parser("doctor", help="Read-only environment readiness")
     doctor.add_argument("--target", type=Path, default=Path.cwd())
     doctor.add_argument("--json", action="store_true")
@@ -94,8 +119,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     artifact_parser.add_argument("--output", required=True, type=Path)
     artifact_parser.add_argument("--repeat", type=int, default=3)
     artifact_parser.add_argument("--warmup", type=int, default=1)
-    args = parser.parse_args(argv)
-    if args.command in ("init", "start", "doctor"):
+    args = parser.parse_args(args_in)
+    if args.command == "help":
+        print(guide.help_text(), end="")
+        return 0
+    if args.command == "stats":
+        if statsview.interactive():
+            return stats_screen(args.target.resolve())
+        print(stats.text(args.target.resolve()), end="")
+        return 0
+    if args.command is None:
+        root = (args.target or Path.cwd()).resolve()
+        if not _interactive():
+            print(guide.help_text(), end="")
+            print("\n" + guide.NEEDS_TERMINAL)
+            return 0
+        return home(root)
+    if args.command in ("start", "resume", "doctor"):
         try:
             root = args.target.resolve()
             if args.command == "doctor":
@@ -113,47 +153,32 @@ def main(argv: Sequence[str] | None = None) -> int:
                     ),
                     args.json,
                 )
-            if args.command == "start":
-                checks = readiness(root)
-                # The guided session sets up the agent itself; direct launch cannot.
-                if any(
-                    check.status == "BLOCKED"
-                    and (args.direct or check.name != "agent configuration")
-                    for check in checks
-                ):
-                    return report(checks, False)
-                if args.direct:
-                    return start(root, args.dry_run)
-                if args.dry_run:
-                    return preview(root, args.agent)
-                if not (sys.stdin.isatty() and sys.stdout.isatty()):
-                    parser.error(
-                        "raddle start requires an interactive terminal; "
-                        "use --dry-run to inspect"
+            if args.command == "resume":
+                if not resumable(root):
+                    print(
+                        "No session to resume in this repo. "
+                        "Run `raddle start` to begin one.",
+                        file=sys.stderr,
                     )
-                return tui_run(root, agent=args.agent, resume=args.resume)
-            interactive = not args.non_interactive and sys.stdin.isatty()
-            print(
-                setup(
-                    root,
-                    args.agent,
-                    args.backend,
-                    args.model,
-                    args.effort,
-                    interactive=interactive,
-                    reconfigure=args.reconfigure,
-                    dry_run=args.dry_run,
-                )
-            )
-            if not args.dry_run:
-                report(readiness(root), False)
-            if interactive and not args.dry_run:
-                action = choose(
-                    "Next action", ["Start guided session", "Exit setup"], "Exit setup"
-                )
-                if action == "Start guided session":
-                    return tui_run(root)
-            return 0
+                    return 1
+                if not _interactive():
+                    return _needs_terminal("resume")
+                return resume(root, last=args.last)
+            checks = readiness(root)
+            # The guided session sets up the agent itself; direct launch cannot.
+            if any(
+                check.status == "BLOCKED"
+                and (args.direct or check.name != "agent configuration")
+                for check in checks
+            ):
+                return report(checks, False)
+            if args.direct:
+                return start(root, args.dry_run)
+            if args.dry_run:
+                return preview(root, args.agent)
+            if not _interactive():
+                return _needs_terminal("start")
+            return tui_start(root, agent=args.agent)
         except (ValueError, OSError) as error:
             parser.error(str(error))
     if args.command == "agent":

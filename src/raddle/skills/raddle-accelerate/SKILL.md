@@ -66,8 +66,12 @@ Normal runtime authorization and sandbox rules still apply. Raddle cannot
 5. Use workload-owned callbacks and [external-workload.md](references/external-workload.md).
    Forge validation gates benchmarking; retain rejected attempts and budget.
    Follow [evaluation.md](references/evaluation.md) for measurement boundaries.
-6. Package only an accepted incumbent using [artifacts.md](references/artifacts.md).
-   Read back the Accelerator artifact and report evidence, provenance and commands.
+6. Report the checked result first: baseline, candidate time, speedup, timing scope,
+   what was checked against the reference, and the adoption state. The Forge ledger
+   already holds this evidence. Packaging is optional for a first result. Package
+   only an accepted incumbent, using [artifacts.md](references/artifacts.md), when
+   the user wants an artifact or another loop in the same lineage. Read back the
+   Accelerator artifact and report evidence, provenance and commands.
    Require review before adoption.
 
 `raddle list` / `raddle inspect <id> --json` describe built-in contracts only;
@@ -75,7 +79,8 @@ they do not validate arbitrary project workloads.
 
 7. After adoption review is approved, apply the accepted patch and rerun workload
    validation and measurement. Confirm adopted source bytes match the accepted
-   incumbent. Record the artifact with `campaign.record_artifact(artifact_path)`.
+   incumbent. If you packaged an artifact, record it with
+   `campaign.record_artifact(artifact_path)`.
    Report the measured result and evidence location, then ask:
    **"Accepted candidate applied and verified. Would you like Raddle to re-profile
    the improved workload and start another acceleration loop against the new incumbent?"**
@@ -87,7 +92,10 @@ they do not validate arbitrary project workloads.
    fresh plan and experiment budget and STOP for plan approval. Never reuse old
    measurements or blindly reuse the old plan. After approval, use `next_loop`
    with a new campaign ID and directory, fresh baseline/profile evidence, budget,
-   adopted source and parent artifact. Keep the ORIGINAL trusted reference for
+   adopted source and parent artifact. `next_loop` needs the recorded parent
+   artifact because it ties the new campaign to the verified winner of the old one.
+   Without an artifact, start a new independent campaign instead: new ledger, a
+   fresh baseline, no lineage. Keep the ORIGINAL trusted reference for
    correctness validation, including artifact validation; it is not replaced by
    the performance incumbent. Follow the callback guide for machine-readable lineage.
    Changed workload scope/objective/case/reference requires renewed target approval.

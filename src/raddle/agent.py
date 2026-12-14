@@ -144,7 +144,9 @@ def validate_config(config: object, *, capabilities: bool = True) -> dict[str, s
         "model",
         "effort",
     }:
-        raise ValueError("invalid .raddle/agent.json; review before rerunning init")
+        raise ValueError(
+            "invalid .raddle/agent.json; review or delete it, then run raddle"
+        )
     if any(not isinstance(value, str) for value in config.values()):
         raise ValueError("agent configuration values must be strings")
     result: dict[str, str] = dict(config)
@@ -155,15 +157,15 @@ def validate_config(config: object, *, capabilities: bool = True) -> dict[str, s
         raise ValueError("supported runtimes: codex, claude")
     if backend != "default":
         raise ValueError(
-            f"{agent}/{backend} is unsupported in v0.7.0; configure your runtime "
+            f"{agent}/{backend} is unsupported in v0.9.0; configure your runtime "
             "backend separately and select default to inherit it"
         )
     if model and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}", model) is None:
         raise ValueError(
             "invalid model identifier; secrets and options are not allowed"
         )
-    if effort not in ("", "low", "medium", "high"):
-        raise ValueError("supported effort overrides: low, medium, high")
+    if effort not in ("", "low", "medium", "high", "xhigh", "max"):
+        raise ValueError("supported effort overrides: low, medium, high, xhigh, max")
     if capabilities:
         help_text = runtime_help(agent)
         if model and ("--model" not in help_text or model not in models(agent)):
@@ -190,127 +192,10 @@ def read_config(root: Path, *, capabilities: bool = True) -> dict[str, str]:
     try:
         data = json.loads(config_path(root).read_text())
     except (OSError, ValueError) as error:
-        raise ValueError("agent configuration unavailable; run raddle init") from error
+        raise ValueError(
+            "agent configuration unavailable; run raddle to choose an agent"
+        ) from error
     return validate_config(data, capabilities=capabilities)
-
-
-def choose(label: str, options: list[str], default: str) -> str:
-    print(label + ":")
-    for number, option in enumerate(options, 1):
-        print(f"  {number}. {option}" + (" (default)" if option == default else ""))
-    while True:
-        answer = input("Choice [Enter for default]: ").strip()
-        if not answer:
-            return default
-        if answer in options:
-            return answer
-        if answer.isdigit() and 1 <= int(answer) <= len(options):
-            return options[int(answer) - 1]
-        print("Choose a listed option.")
-
-
-def setup(
-    root: Path,
-    agent: str | None,
-    backend: str | None,
-    model: str | None,
-    effort: str | None,
-    *,
-    interactive: bool,
-    reconfigure: bool,
-    dry_run: bool,
-) -> str:
-    root = root.resolve()
-    if not root.is_dir():
-        raise ValueError("project directory is unavailable")
-    path = config_path(root)
-    old = read_config(root, capabilities=False) if path.exists() else None
-    if interactive:
-        print("Welcome to Raddle.\nLet's connect your coding agent.")
-        available = discover()
-        if not available:
-            raise ValueError("no supported runtime found; install Codex or Claude Code")
-        agent = agent or choose(
-            "Agent runtime",
-            available,
-            old["agent"] if old and old["agent"] in available else available[0],
-        )
-        backend = backend or choose("Model backend", ["default"], "default")
-        print(
-            "Default inherits your runtime backend and "
-            "authentication. New routing is unsupported."
-        )
-        if model is None:
-            catalog = models(agent)
-            selected = choose(
-                "Model (runtime catalog; availability depends on your backend)",
-                ["default", *catalog],
-                old["model"]
-                if old and old["agent"] == agent and old["model"] in catalog
-                else "default",
-            )
-            model = "" if selected == "default" else selected
-        if effort is None:
-            supported_efforts = (
-                ["low", "medium", "high"]
-                if agent == "claude" and "--effort" in runtime_help(agent)
-                else models(agent).get(model or "", [])
-            )
-            options = [
-                "default",
-                *[e for e in ("low", "medium", "high") if e in supported_efforts],
-            ]
-            selected = choose(
-                "Reasoning effort",
-                options,
-                old["effort"]
-                if old and old["agent"] == agent and old["effort"] in options
-                else "default",
-            )
-            effort = "" if selected == "default" else selected
-    elif agent is None:
-        agent = old["agent"] if old else None
-        if agent is None:
-            raise ValueError(
-                "noninteractive setup requires --agent codex or --agent claude"
-            )
-    config_data = {
-        "agent": agent,
-        "backend": backend or "default",
-        "model": "" if model == "default" else model or "",
-        "effort": "" if effort == "default" else effort or "",
-    }
-    if old is not None and not interactive:
-        for key, override in [
-            ("backend", backend),
-            ("model", model),
-            ("effort", effort),
-        ]:
-            if override is None and agent == old["agent"]:
-                config_data[key] = old[key]
-    config = validate_config(config_data)
-    if old is not None and config != old and not reconfigure:
-        raise ValueError(
-            "configuration differs; review .raddle/agent.json and pass --reconfigure"
-        )
-    temporary = path.with_suffix(".tmp")
-    if temporary.exists() or temporary.is_symlink():
-        raise ValueError(
-            "configuration temporary file already exists; review it before retrying"
-        )
-    # The existing installer preflights every conflict before any write.
-    installation = init(root, config["agent"], dry_run)
-    if not dry_run and config != old:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with temporary.open("x", encoding="utf-8") as stream:
-            json.dump(config, stream, indent=2)
-            stream.write("\n")
-        temporary.replace(path)
-    return (
-        installation.split("\n\n")[0]
-        + ("\nWould configure agent." if dry_run else "\nConfiguration complete.")
-        + " Next: raddle doctor, then raddle start."
-    )
 
 
 def launch_command(root: Path, config: dict[str, str]) -> list[str]:
@@ -325,7 +210,7 @@ def launch_command(root: Path, config: dict[str, str]) -> list[str]:
         / "skills/raddle-accelerate"
     )
     if not (folder / "SKILL.md").is_file():
-        raise ValueError("Raddle skill missing; run raddle init")
+        raise ValueError("Raddle skill missing; run raddle to install it")
     prompt = (folder / "KICKOFF.md").read_text(encoding="utf-8")
     command = [binary]
     if config["model"]:

@@ -22,27 +22,41 @@ Run these commands at the root of a Git repository that you already use. Install
 Sign in to the agent as you usually do.
 
 ```sh
-uv tool install --python 3.12 git+https://github.com/magnusgp/raddle@v0.7.0
-raddle init
-raddle start
+uv tool install --python 3.12 git+https://github.com/magnusgp/raddle@v0.9.0
+raddle
 ```
 
-`raddle init` adds the Raddle skill to your project. `raddle start` opens a guided
-session. You choose the agent, its model and effort, the project and the workload.
-You approve the target, the plan and any change before it goes into your code, or
-switch to full auto and let the agent loop until it finds no more improvements.
-The summary offers to save a report or open a pull request. `raddle start --resume`
-continues a session, for example to run one more loop.
+`raddle` opens the guide for this repo. On first use it sets up the project, adds
+the Raddle skill and starts a session. Later it offers Start, Resume, Stats and Help.
+You choose the agent, its model and effort, how much you approve, and the workload.
+The agent can offer up to four workloads. Pick one or several. Raddle runs them in
+order and shows every result.
 
+| Command | What it does |
+|---|---|
+| `raddle` | Open the guide. |
+| `raddle start` | Start a new session. |
+| `raddle resume` | Pick a saved session from this repo. Raddle reopens the screen where you left it. |
+| `raddle resume --last` | Reopen the most recent session. |
+| `raddle stats` | Browse saved results by workload. In a script it prints Markdown. |
+| `raddle help` | Show the commands and where to get help. |
+
+Two settings stay apart. The Raddle workflow decides who approves the target, the
+plan and adoption: you at each step, or full auto. The agent tool permissions decide
+what Claude Code or Codex may do without asking. Raddle saves both on the session.
+
+The summary shows the baseline, the candidate time, the speedup, the checks and
+the adoption state first. It offers to save a report or open a pull request.
 Raddle commits, pushes or opens a pull request only when you choose that on the
-summary screen. Your source and data stay on your machine. The agent uses the sign-in that you already have. For other
-options, read the [setup guide](docs/guides/accelerate.md).
+summary screen. Your source and data stay on your machine. The agent uses the
+sign-in that you already have. For other options, read the
+[setup guide](docs/guides/accelerate.md).
 
 ## Raddle in action
 
 <img src="docs/media/raddle-run.svg" alt="Raddle in a terminal. The user chooses a model and a mode, approves a target and a plan, and reads the validated result with its timings, tokens and tool calls." width="820">
 
-The screens show `raddle start` on the public
+The screens show a Raddle session on the public
 [external-workload example](examples/external-workload/README.md). The example is a
 simple calculation. It shows the workflow, not the speed you will get on your code.
 Rebuild the animation with `task media`.

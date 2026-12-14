@@ -31,7 +31,7 @@ know what to type. Raddle could not report tokens, tool calls or results.
    It shows the baseline, each experiment, the speedup, the tokens, the tool
    calls and the time. It saves a receipt without absolute paths or host names.
 5. **Resume.** Raddle saves a receipt after every turn, with the agent session
-   id. `raddle start --resume` continues it.
+   id. `raddle resume` continues it (v0.8.0; it was `raddle start --resume`).
 
 `raddle start --direct` keeps the v0.6.0 behavior: the agent's own interactive
 session. Use it as an escape hatch. `raddle start --dry-run` prints the first

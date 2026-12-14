@@ -37,13 +37,22 @@ def runtime(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
     )
 
 
-def setup(root: Path, **kwargs: object) -> int:
-    flags = ["init", "--target", str(root), "--agent", "codex", "--non-interactive"]
-    for key, value in kwargs.items():
-        flags.append("--" + key.replace("_", "-"))
-        if isinstance(value, str):
-            flags.append(value)
-    return main(flags)
+def setup(
+    root: Path,
+    name: str = "codex",
+    model: str = "",
+    effort: str = "",
+    dry_run: bool = False,
+) -> None:
+    """What the guided session does after setup: install the skill, save defaults."""
+    config = agent.validate_config(
+        {"agent": name, "backend": "default", "model": model, "effort": effort}
+    )
+    agent.init(root, name, dry_run)
+    if not dry_run:
+        path = agent.config_path(root)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(config) + "\n")
 
 
 def snapshot(root: Path) -> dict[str, bytes]:
@@ -52,31 +61,19 @@ def snapshot(root: Path) -> dict[str, bytes]:
     }
 
 
-def test_setup_repeat_reconfigure_and_protection(tmp_path: Path, runtime: None) -> None:
-    assert setup(tmp_path, model="test-model", effort="high") == 0
+def test_skill_install_is_repeatable_and_protects_edits(
+    tmp_path: Path, runtime: None
+) -> None:
+    setup(tmp_path, model="test-model", effort="high")
     before = snapshot(tmp_path)
-    assert setup(tmp_path) == 0
+    setup(tmp_path, model="test-model", effort="high")
     assert snapshot(tmp_path) == before
-    with pytest.raises(SystemExit):
-        setup(tmp_path, model="default")
-    assert snapshot(tmp_path) == before
-    assert setup(tmp_path, model="default", effort="default", reconfigure=True) == 0
     skill = tmp_path / ".agents/skills/raddle-accelerate/SKILL.md"
     skill.write_text("user changes")
     before = snapshot(tmp_path)
-    with pytest.raises(SystemExit):
-        setup(tmp_path, reconfigure=True)
+    with pytest.raises(ValueError, match="refusing to overwrite"):
+        agent.init(tmp_path, "codex")
     assert snapshot(tmp_path) == before
-
-
-def test_interactive_setup(
-    tmp_path: Path, runtime: None, monkeypatch: MonkeyPatch
-) -> None:
-    answers = iter(["codex", "default", "test-model", "high", "Exit setup"])
-    monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
-    monkeypatch.setattr("sys.stdin.isatty", lambda: True)
-    assert main(["init", "--target", str(tmp_path)]) == 0
-    assert agent.read_config(tmp_path)["model"] == "test-model"
 
 
 @pytest.mark.parametrize(
@@ -92,33 +89,16 @@ def test_interactive_setup(
         {"effort": "ultra"},
     ],
 )
-def test_unsupported_before_writes(
-    tmp_path: Path, runtime: None, flags: dict[str, str]
-) -> None:
-    with pytest.raises(SystemExit):
-        setup(tmp_path, **flags)
-    assert not (tmp_path / ".raddle").exists()
-    assert not (tmp_path / ".agents").exists()
+def test_unsupported_settings_are_refused(runtime: None, flags: dict[str, str]) -> None:
+    config = {"agent": "codex", "backend": "default", "model": "", "effort": ""}
+    with pytest.raises(ValueError):
+        agent.validate_config(config | flags)
 
 
 def test_claude_and_capabilities(
     tmp_path: Path, runtime: None, monkeypatch: MonkeyPatch
 ) -> None:
-    assert (
-        main(
-            [
-                "init",
-                "--target",
-                str(tmp_path),
-                "--agent",
-                "claude",
-                "--effort",
-                "low",
-                "--non-interactive",
-            ]
-        )
-        == 0
-    )
+    setup(tmp_path, "claude", effort="low")
     command = agent.launch_command(tmp_path, agent.read_config(tmp_path))
     assert command[:3] == ["/mock/claude", "--effort", "low"]
     with pytest.raises(ValueError, match="not verified"):
@@ -138,7 +118,7 @@ def test_claude_and_capabilities(
 def test_secure_launch_and_dry_run(
     tmp_path: Path, runtime: None, monkeypatch: MonkeyPatch
 ) -> None:
-    assert setup(tmp_path, model="test-model", effort="high") == 0
+    setup(tmp_path, model="test-model", effort="high")
     config = agent.read_config(tmp_path)
     command = agent.launch_command(tmp_path, config)
     assert command[:5] == [
@@ -169,11 +149,11 @@ def test_secure_launch_and_dry_run(
 
 
 def test_dry_run_and_symlink_config(tmp_path: Path, runtime: None) -> None:
-    assert setup(tmp_path, dry_run=True) == 0
+    setup(tmp_path, dry_run=True)
     assert not (tmp_path / ".raddle").exists()
     (tmp_path / "elsewhere").mkdir()
     (tmp_path / ".raddle").symlink_to(tmp_path / "elsewhere")
-    with pytest.raises(SystemExit):
+    with pytest.raises(ValueError, match="symlink"):
         setup(tmp_path)
     assert not list((tmp_path / "elsewhere").iterdir())
 
@@ -280,24 +260,13 @@ def test_approval_protocol_is_capability_aware(tmp_path: Path) -> None:
     assert "BLOCKED stops the affected" in skill
 
 
-def test_interactive_repeat_preserves_overrides(
-    tmp_path: Path, runtime: None, monkeypatch: MonkeyPatch
-) -> None:
-    setup(tmp_path, model="test-model", effort="high")
-    before = snapshot(tmp_path)
-    monkeypatch.setattr("builtins.input", lambda prompt: "")
-    monkeypatch.setattr("sys.stdin.isatty", lambda: True)
-    assert main(["init", "--target", str(tmp_path)]) == 0
-    assert snapshot(tmp_path) == before
-
-
 def test_missing_runtime_and_catalog(
     tmp_path: Path, runtime: None, monkeypatch: MonkeyPatch
 ) -> None:
     home = Path(os.environ["CODEX_HOME"])
     (home / "models_cache.json").write_text('{"models": [null]}')
     assert agent.models("codex") == {}
-    with pytest.raises(SystemExit):
+    with pytest.raises(ValueError, match="not verified"):
         setup(tmp_path, model="test-model")
 
 

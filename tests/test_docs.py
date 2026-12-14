@@ -8,9 +8,12 @@ from raddle import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "docs" / "media"
+# The install line points at the newest tag that exists. Change it to
+# v{__version__} in the same commit that creates that tag.
+INSTALL_TAG = "v0.9.0"
 QUICKSTART = (
     "uv tool install --python 3.12 git+https://github.com/magnusgp/raddle"
-    f"@v{__version__}\nraddle init\nraddle start\n"
+    f"@{INSTALL_TAG}\nraddle\n"
 )
 
 
@@ -53,7 +56,9 @@ def test_animation_is_drawn_from_the_recorded_screens() -> None:
         assert frame["title"] in svg
         assert "".join(text for text, _ in frame["rows"][0]).startswith(" raddle")
     summary = data["frames"][-1]["text"]
-    assert "235.0× faster than the baseline" in summary
+    assert "235.0× faster" in summary and summary.index("Speedup") < summary.index(
+        "Tokens"
+    )
     assert "Create a pull request" in summary
 
 

@@ -34,6 +34,54 @@ _CONTROL = re.compile(
 Grid = list[list[tuple[str, str]]]
 SIDEBAR = 34
 SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+WORKING = "The agent is working"
+APPROVAL = "The agent is waiting for your approval"
+PHRASES = (
+    "Outrunning the GIL",
+    "Teaching the loops to share",
+    "Making the cache earn its keep",
+    "Hoisting work out of the hot loop",
+    "Asking the profiler nicely",
+    "Trading allocations for cycles",
+)
+PHRASE_SECONDS = 4.0  # how long one phrase stays on screen
+MAX_REPLIES = 40
+MAX_REPLY_CHARS = 30_000
+MAX_CALLS = 200
+
+_HIDDEN_WORDS = (
+    r"(?:token|secret|passw(?:or)?d|api[_-]?key|auth|credential|private[_-]?key)"
+)
+_REDACT = (
+    (
+        re.compile(
+            rf"(?i)(\b[a-z0-9_]*{_HIDDEN_WORDS}[a-z0-9_]*=)(?:\"[^\"]*\"|'[^']*'|\S+)"
+        ),
+        r"\1***",
+    ),
+    (re.compile(rf"(?i)(--?[a-z0-9-]*{_HIDDEN_WORDS}[a-z0-9-]*[= ])\S+"), r"\1***"),
+    (re.compile(r"(?i)(authorization:\s*(?:bearer|basic)\s+)\S+"), r"\1***"),
+    (re.compile(r"\b(?:sk|ghp|gho|ghs|xox[abp])[-_][A-Za-z0-9_-]{8,}"), "***"),
+)
+
+
+def redact(text: str) -> str:
+    """Hide the value of anything that looks like a credential."""
+    for pattern, replacement in _REDACT:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+@dataclass(frozen=True)
+class Call:
+    """One tool call. ``text`` is complete, cleaned and redacted."""
+
+    tool: str
+    text: str
+
+    @property
+    def line(self) -> str:
+        return " ".join(self.text.split())
 
 
 class Quit(Exception):
@@ -77,6 +125,14 @@ class CursesScreen:
         self.scr.keypad(True)
         with contextlib.suppress(curses.error):
             curses.curs_set(0)
+        with contextlib.suppress(curses.error):
+            # clicks and the wheel; terminals without mouse support ignore this
+            curses.mousemask(
+                curses.BUTTON1_CLICKED
+                | curses.BUTTON1_PRESSED
+                | getattr(curses, "BUTTON4_PRESSED", 0)
+                | getattr(curses, "BUTTON5_PRESSED", 0)
+            )
         self.attrs: dict[str, int] = {}
         self._colors()
 
@@ -128,6 +184,8 @@ class CursesScreen:
         except curses.error:
             return None
         if isinstance(value, int):
+            if value == curses.KEY_MOUSE:
+                return self._mouse()
             return self._KEYS.get(curses.keyname(value).decode(), None)
         if value == "\n" or value == "\r":
             return "enter"
@@ -140,6 +198,17 @@ class CursesScreen:
         if value == "\t":
             return "tab"
         return value if value.isprintable() else None
+
+    def _mouse(self) -> str | None:
+        try:
+            _, x, y, _, state = curses.getmouse()
+        except curses.error:
+            return None
+        if state & getattr(curses, "BUTTON4_PRESSED", 0):
+            return "up"
+        if state & getattr(curses, "BUTTON5_PRESSED", 0):
+            return "down"
+        return f"click:{x}:{y}"
 
     def paint(self, grid: Grid) -> None:
         self.scr.erase()
@@ -211,6 +280,15 @@ def clean(text: str) -> str:
     return _CONTROL.sub("", text)
 
 
+def question_of(message: str) -> str:
+    """The question that the agent asks at the end of its report."""
+    for line in reversed([x for x in message.strip().splitlines() if x.strip()][-6:]):
+        text = clean(line).strip().strip("*`>_ -")
+        if text.endswith("?"):
+            return text[:200]
+    return "Choose how to continue."
+
+
 def clip(text: str, width: int) -> str:
     return text if len(text) <= width else text[: max(width - 1, 0)] + "…"
 
@@ -231,11 +309,32 @@ class Terminal:
     """The interface. Every method blocks until the user answers."""
 
     def __init__(
-        self, screen: Screen, version: str = "", now: Callable[[], float] = time.time
+        self,
+        screen: Screen,
+        version: str = "",
+        now: Callable[[], float] = time.time,
+        mono: Callable[[], float] = time.monotonic,
     ) -> None:
         self.screen = screen
         self.version = version
         self.now = now
+        self.mono = mono
+        self.agent_seconds = 0.0  # active agent work, summed over turns
+        self.replies: list[tuple[int, str]] = []  # (turn, text), completed
+        self.live = ""  # the reply that the agent is writing now
+        self.reply_index = 0
+        self.follow = True  # show the newest reply
+        self.focus = "response"  # response | tools | buttons
+        self.order = ["response", "tools"]  # what Tab visits, in order
+        self.return_focus = "response"  # where Esc or Enter leaves the tool list
+        self._wide = False
+        self.calls: list[Call] = []
+        self.call_index = 0
+        self.call_follow = True
+        self.call_open: int | None = None
+        self.call_scroll = 0
+        self._tool_rows: dict[int, tuple[int, int, int]] = {}  # y: (x0, x1, call)
+        self._region = 20
         self.agent = ""
         self.status = "setup"
         self.started = now()
@@ -244,6 +343,11 @@ class Terminal:
         self.loops = 0
         self.model = ""
         self.effort = ""
+        self.tool_mode = ""  # what the agent may do without asking
+        self.advisor = ""
+        self.queue = ""  # for example "workload 2 of 3"
+        self.session_name = ""
+        self.approving = False  # a permission question is open
         self.tools: list[tuple[str, str]] = []
         self.tool_total = 0
         self.tokens = 0
@@ -283,38 +387,68 @@ class Terminal:
         c.put(0, c.cols - len(label) - 2, label, "bar")
 
     def _sidebar(self, c: Canvas, top: int, bottom: int) -> None:
+        def entry(label: str, value: str) -> tuple[str, str]:
+            return f"{label:<11}{value}", ""
+
         rows = [
             ("SESSION", "dim"),
-            (f"Agent    {self.agent}", ""),
-            (f"Turn     {self.turns}", ""),
-            (f"Time     {clock(self.now() - self.started)}", ""),
-            (f"Model    {self.model or 'default'}", ""),
-            (f"Effort   {self.effort or 'default'}", ""),
-            (f"Mode     {'auto' if self.auto else 'you approve'}", ""),
-            (f"Tokens   {self.tokens:,}", ""),
-            (f"Tools    {self.tool_total}", ""),
+            *([entry("Name", self.session_name)] if self.session_name else []),
+            entry("Agent", self.agent),
+            entry("Turn", str(self.turns)),
+            entry("Agent time", clock(self.agent_seconds)),
+            entry("Model", self.model or "default"),
+            entry("Effort", self.effort or "default"),
+            *([entry("Advisor", self.advisor)] if self.advisor else []),
+            entry("Workflow", "full auto" if self.auto else "you approve"),
+            entry("Tools", self.tool_mode or "default"),
+            *([entry("Queue", self.queue)] if self.queue else []),
+            entry("Tokens", f"{self.tokens:,}"),
+            entry("Calls", str(self.tool_total)),
             ("", ""),
-            ("TOOLS", "dim"),
         ]
         y = top
         for text, attr in rows:
             c.put(y, 1, clip(text, SIDEBAR - 3), attr)
             y += 1
+        focused = self.focus == "tools"
+        head = f"{'▸ ' if focused else ''}TOOL CALLS · {len(self.calls)}"
+        c.put(y, 1, clip(head, SIDEBAR - 3), "h" if focused else "dim")
+        y += 1
         room = bottom - y
-        for tool, detail in self.tools[-room:] if room > 0 else []:
-            c.put(y, 1, clip(f"▸ {tool}", 9), "accent")
-            c.put(y, 11, clip(detail, SIDEBAR - 13), "dim")
-            y += 1
+        if room > 0 and self.calls:
+            index = max(0, min(self.call_index, len(self.calls) - 1))
+            first = max(0, min(index - room // 2, len(self.calls) - room))
+            for number in range(first, min(first + room, len(self.calls))):
+                call = self.calls[number]
+                sign = "▾" if number == self.call_open else "▸"
+                text = f"{sign} {call.tool[:7]:<7} {call.line}"
+                chosen = focused and number == index
+                c.put(y, 1, clip(text, SIDEBAR - 3), "sel" if chosen else "")
+                self._tool_rows[y] = (0, SIDEBAR - 1, number)
+                y += 1
+        elif room > 0:
+            c.put(y, 1, "None yet.", "dim")
         for row in range(top, bottom):
             c.put(row, SIDEBAR, "│", "dim")
 
+    def _title(self) -> str:
+        """The pane title. Dots move only while the agent itself is working."""
+        if self.status == "working" and self.title == WORKING:
+            if self.approving:
+                return APPROVAL
+            return WORKING + "." * (1 + int(self.now() * 2) % 3)
+        return self.title
+
     def _doc(self, c: Canvas, y: int, x: int, height: int, width: int) -> None:
-        c.put(y, x, clip(self.title, width), "h")
+        c.put(y, x, clip(self._title(), width), "h")
+        self._body(c, y + 2, x, height - 2, width)
+
+    def _body(self, c: Canvas, y: int, x: int, view: int, width: int) -> None:
+        """The text of the pane, with a scroll bar, from row ``y``."""
         lines = self._lines(width - 3)
-        view = height - 2
         self.scroll = max(0, min(self.scroll, max(len(lines) - view, 0)))
         for i, line in enumerate(lines[self.scroll : self.scroll + view]):
-            c.spans(y + 2 + i, x, line, width - 2)
+            c.spans(y + i, x, line, width - 2)
         if len(lines) > view:
             track = view
             thumb = max(1, track * view // len(lines))
@@ -323,7 +457,7 @@ class Terminal:
             for i in range(track):
                 on = at <= i < at + thumb
                 c.put(
-                    y + 2 + i,
+                    y + i,
                     x + width - 1,
                     "┃" if on else "│",
                     "accent" if on else "dim",
@@ -336,26 +470,32 @@ class Terminal:
         selected: int = 0,
         hint: str = "",
         modal: Callable[[Canvas], None] | None = None,
+        prompt: str = "",
     ) -> None:
         cols, rows = self.screen.size()
         c = Canvas(cols, rows)
+        self._tool_rows = {}
         if cols < 60 or rows < 14:
             c.put(0, 0, "Make the terminal at least 60 columns by 14 rows.")
             self.screen.paint(c.grid)
             self.frame = c.text()
             return
         self._bar(c)
-        body_top, body_end = 1, rows - 3
+        body_top, body_end = 1, rows - 3 - (1 if prompt else 0)
         side = cols >= 100
+        self._wide = side
         left = SIDEBAR + 2 if side else 1
         if side:
             self._sidebar(c, body_top, body_end)
-        else:
+        elif body_end - body_top - 1 < 15 and self.status == "working":
+            # too short for the tool list: show the last two calls, read only
             for i, (tool, detail) in enumerate(self.tools[-2:]):
                 c.put(body_top + i, 1, clip(f"▸ {tool}  {detail}", cols - 2), "dim")
-            body_top += 3 if self.status == "working" else 0
+            body_top += 3
         main(c, body_top + 1, left, body_end - body_top - 1, cols - left - 1)
         c.put(rows - 3, 0, "─" * cols, "dim")
+        if prompt:
+            c.put(rows - 4, 1, clip("▸ " + prompt, cols - 2), "b")
         c.put(rows - 2, 1, clip(hint, cols - 2), "dim")
         x = 1
         for index, (_key, label) in enumerate(buttons or []):
@@ -503,10 +643,11 @@ class Terminal:
                 c.put(y, x, step, "accent")
                 c.put(y + 1, x, title, "b")
                 row = y + 3
+                pad = max((len(label) for label, _ in rows), default=0) + 2
                 for label, value in rows:
                     c.put(row, x, label, "dim")
-                    for part in render(value, width - 14)[:3] or [[]]:
-                        c.spans(row, x + 12, part, width - 12)
+                    for part in render(value, width - pad - 2)[:3] or [[]]:
+                        c.spans(row, x + pad, part, width - pad)
                         row += 1
                 c.put(row + 1, x, clip(note, width), "dim")
 
@@ -540,8 +681,12 @@ class Terminal:
         session_id: str,
     ) -> Turn:
         self.status = "working"
+        self.order = ["response", "tools"]
         self.turn_started = self.now()
-        self.set_text("The agent is working", "")
+        self.set_text(WORKING, "")
+        self.live = ""
+        self.focus = "response"
+        self.call_open = None
         updates: queue.Queue[tuple[str, Any]] = queue.Queue()
         cancel = threading.Event()
 
@@ -577,8 +722,14 @@ class Terminal:
         announced: Pending | None = None
         outcome: tuple[str, Any] | None = None
         live: list[str] = []
+        last_tick = self.mono()
+        paused = False  # the last interval went to waiting for the user
         try:
             while outcome is None:
+                tick = self.mono()
+                if not paused:
+                    self.agent_seconds += max(tick - last_tick, 0.0)
+                last_tick = tick
                 while True:
                     try:
                         kind, value = updates.get_nowait()
@@ -595,6 +746,7 @@ class Terminal:
                 modal = None
                 buttons = None
                 selected = 0
+                self.approving = pending is not None
                 if pending:
                     if pending is not announced:
                         announced = pending
@@ -609,10 +761,11 @@ class Terminal:
                     hint=(
                         "y allow once · s allow for the session · n deny · Esc deny"
                         if pending
-                        else "↑/↓ PgUp/PgDn scroll · Esc stop the agent · Ctrl-C quit"
+                        else self._focus_hint("Esc stop the agent")
                     ),
                     modal=modal,
                 )
+                paused = pending is not None or confirm_stop
                 key = self._key(0.1)
                 if pending:
                     answer = self._permission_key(key, pending)
@@ -625,14 +778,16 @@ class Terminal:
                         confirm_stop = False
                     elif key in ("n", "esc"):
                         confirm_stop = False
-                elif key == "esc":
+                elif key == "esc" and not self._close_detail():
                     confirm_stop = True
                 elif key:
-                    self._scroll(key, 20)
+                    self._pane_key(key)
         except Quit:
             cancel.set()
             raise
         finally:
+            self.approving = False
+            self.status = "waiting"  # the animation stops here, also on errors
             bridge.close()
         thread.join(2)
         kind, value = outcome
@@ -641,19 +796,30 @@ class Terminal:
         return value  # type: ignore[no-any-return]
 
     def _working_main(self, c: Canvas, y: int, x: int, height: int, width: int) -> None:
-        self._doc(c, y, x, height, width)
+        c.put(y, x, clip(self._title(), width), "h")
+        if self.status == "working" and not self.approving:
+            c.put(y + 1, x, clip(self.phrase() + "…", width), "dim")
+        self._panes(c, y + 2, x, height - 2, width)
 
     def _on_event(self, event: Event, live: list[str]) -> None:
         if event.kind == "tool":
             self.tool_total += 1
-            self.tools.append(
-                (clean(event.tool) or "tool", " ".join(clean(event.text).split()))
+            call = Call(
+                clean(event.tool) or "tool", redact(clean(event.text).strip("\n"))
             )
-            self.tools = self.tools[-200:]
+            self.tools.append((call.tool, call.line))
+            self.tools = self.tools[-MAX_CALLS:]
+            self.calls.append(call)
+            self.calls = self.calls[-MAX_CALLS:]
+            if self.call_follow:
+                self.call_index = len(self.calls) - 1
+            elif self.call_index > 0 and len(self.calls) == MAX_CALLS:
+                self.call_index -= 1  # the list slid; keep the same call selected
         elif event.kind == "message" and event.text.strip():
             live.append(event.text.strip())
-            self.set_text("The agent is working", "\n\n".join(live))
-            self.scroll = 10**9
+            self.live = clean("\n\n".join(live))[:MAX_REPLY_CHARS]
+            if self.follow:
+                self.scroll = 10**9
         elif event.kind == "turn_end" and event.usage:
             self.tokens += event.usage.input_tokens + event.usage.output_tokens
 
@@ -743,23 +909,309 @@ class Terminal:
 
         return modal
 
+    # -- replies and tool calls ----------------------------------------------
+
+    def phrase(self) -> str:
+        """A short line for the wait. It changes every few seconds."""
+        slot = int(self.now() // PHRASE_SECONDS)
+        return PHRASES[(slot + self.turns) % len(PHRASES)]
+
+    def add_reply(self, turn: int, text: str) -> None:
+        """Keep a completed reply. The same reply is never kept twice."""
+        text = clean(text)[:MAX_REPLY_CHARS]
+        if not self.replies or self.replies[-1] != (turn, text):
+            self.replies.append((turn, text))
+            if len(self.replies) > MAX_REPLIES:
+                del self.replies[0]
+                self.reply_index = max(self.reply_index - 1, 0)
+        self.live = ""
+
+    def _entries(self) -> list[tuple[str, int, str]]:
+        items = [("done", turn, text) for turn, text in self.replies]
+        if self.live and self.status == "working":
+            items.append(("live", self.turns + 1, self.live))
+        return items
+
+    def _selected(self, count: int) -> int:
+        if not count:
+            return -1
+        return count - 1 if self.follow else max(0, min(self.reply_index, count - 1))
+
+    def browse(self, step: int) -> None:
+        """Move through the replies. Reaching the newest one follows it again."""
+        count = len(self._entries())
+        if not count:
+            return
+        index = max(0, min(self._selected(count) + step, count - 1))
+        self.follow = index == count - 1
+        self.reply_index = index
+        self.scroll = 0
+
+    def _responses(self, c: Canvas, y: int, x: int, height: int, width: int) -> None:
+        entries = self._entries()
+        index = self._selected(len(entries))
+        mark = "▸ " if self.focus == "response" else "  "
+        if index < 0:
+            c.put(y, x, clip(mark + "Latest response", width), "h")
+            c.put(y + 2, x, "Nothing yet.", "dim")
+            return
+        kind, turn, text = entries[index]
+        place = f"{index + 1} of {len(entries)}"
+        if kind == "live":
+            head = f"Latest response · {place} · in progress"
+        elif self.status == "working":
+            head = f"Latest response · {place} · turn {turn}"
+        elif index == len(entries) - 1:
+            head = f"Agent report · turn {turn} · {place}"
+        else:
+            head = f"Earlier reply · turn {turn} · {place} · n shows the newest"
+        c.put(y, x, clip(mark + head, width), "h")
+        if text != self.text:
+            self.text, self._cache = text, (0, [])
+        self._body(c, y + 2, x, height - 2, width)
+
+    def _panes(self, c: Canvas, y: int, x: int, height: int, width: int) -> None:
+        """The response pane and, below it, the list of tool calls."""
+        rows = 0 if height < 12 or self._wide else (3 if height < 20 else 5)
+        strip = rows + 1 if rows else 0
+        region = height - strip
+        self._region = max(region - 2, 1)
+        if not strip and not self._wide:
+            self.call_open = None
+        if self.call_open is not None and self.call_open < len(self.calls):
+            self._detail(c, y, x, region, width)
+        else:
+            self.call_open = None
+            self._responses(c, y, x, region, width)
+        if strip:
+            self._strip(c, y + region, x, rows, width)
+
+    def _strip(self, c: Canvas, y: int, x: int, rows: int, width: int) -> None:
+        focused = self.focus == "tools"
+        note = " · ↑/↓ select · Enter expand" if focused else ""
+        c.put(
+            y,
+            x,
+            clip(
+                f"{'▸ ' if focused else '  '}Tool calls · {len(self.calls)}{note}",
+                width,
+            ),
+            "h" if focused else "dim",
+        )
+        if not self.calls:
+            c.put(y + 1, x, "No tool calls yet.", "dim")
+            return
+        index = max(0, min(self.call_index, len(self.calls) - 1))
+        first = max(0, min(index - rows // 2, len(self.calls) - rows))
+        for row, number in enumerate(range(first, min(first + rows, len(self.calls)))):
+            call = self.calls[number]
+            sign = "▾" if number == self.call_open else "▸"
+            text = f"{sign} {number + 1:>3} {call.tool:<8} {call.line}"
+            chosen = number == index and focused
+            c.put(y + 1 + row, x, clip(text, width), "sel" if chosen else "")
+            self._tool_rows[y + 1 + row] = (x, x + width, number)
+
+    def _detail(self, c: Canvas, y: int, x: int, height: int, width: int) -> None:
+        assert self.call_open is not None  # nosec B101 # checked by the caller
+        call = self.calls[self.call_open]
+        c.put(
+            y,
+            x,
+            clip(
+                f"▸ Tool call {self.call_open + 1} of {len(self.calls)} · {call.tool}"
+                " · Enter or Esc closes · ←/→ other call",
+                width,
+            ),
+            "h",
+        )
+        wrapped: list[str] = []
+        for line in call.text.split("\n") or [""]:
+            wrapped += textwrap.wrap(
+                line,
+                max(width - 3, 10),
+                drop_whitespace=False,
+                replace_whitespace=False,
+                break_on_hyphens=False,
+            ) or [""]
+        view = max(height - 2, 1)
+        self.call_scroll = max(0, min(self.call_scroll, max(len(wrapped) - view, 0)))
+        for i, line in enumerate(wrapped[self.call_scroll : self.call_scroll + view]):
+            c.put(y + 2 + i, x, line, "", width - 2)
+        if len(wrapped) > view:
+            thumb = max(1, view * view // len(wrapped))
+            at = (view - thumb) * self.call_scroll // max(len(wrapped) - view, 1)
+            for i in range(view):
+                on = at <= i < at + thumb
+                c.put(
+                    y + 2 + i,
+                    x + width - 1,
+                    "┃" if on else "│",
+                    "accent" if on else "dim",
+                )
+
+    def _open_call(self, number: int) -> None:
+        """Expand one call. Any other expanded call closes."""
+        self.call_index = number
+        self.call_follow = number == len(self.calls) - 1
+        self.call_open = None if self.call_open == number else number
+        self.call_scroll = 0
+
+    FOCUS_NAMES = {
+        "buttons": "the buttons",
+        "response": "the replies",
+        "tools": "the tool calls",
+    }
+    FOCUS_KEYS = {
+        "buttons": "←/→ choose · Enter confirm",
+        "response": "←/→ replies · n newest · ↑/↓ scroll",
+        "tools": "↑/↓ select · Enter open or close · Esc back",
+    }
+
+    def _focus_hint(self, extra: str) -> str:
+        """Name the focus and where Tab goes. The keys follow from the focus."""
+        keys = self.FOCUS_KEYS.get(self.focus, "")
+        if self.focus == "response" and self._entries() == []:
+            keys = "↑/↓ scroll"
+        nxt = self.FOCUS_NAMES[self.next_focus()]
+        return f"Focus: {self.FOCUS_NAMES[self.focus]} · Tab → {nxt} · {keys} · {extra}"
+
+    def _enter_tools(self) -> None:
+        if self.focus != "tools":
+            self.return_focus = self.focus
+        self.focus = "tools"
+
+    def _close_detail(self) -> bool:
+        """Esc: close the open call or leave the tool list. False if neither.
+
+        Focus goes back to where it was before the tool list took it.
+        """
+        if self.call_open is not None:
+            self.call_open = None
+            if self.focus == "tools":
+                self.focus = self.return_focus
+            return True
+        if self.focus == "tools":
+            self.focus = self.return_focus
+            return True
+        return False
+
+    def next_focus(self) -> str:
+        """Where Tab goes next."""
+        order = self.order
+        return (
+            order[(order.index(self.focus) + 1) % len(order)]
+            if (self.focus in order)
+            else order[0]
+        )
+
+    def _tab(self) -> None:
+        if self.focus == "tools":
+            self.call_open = None  # leave with or without a detail open
+        target = self.next_focus()
+        if target == "tools":
+            self._enter_tools()
+        else:
+            self.focus = target
+
+    def _click(self, key: str) -> bool:
+        try:
+            _, column, row = key.split(":")
+            hit = self._tool_rows.get(int(row))
+            x = int(column)
+        except ValueError:
+            return False
+        if hit is None or not hit[0] <= x < hit[1]:
+            return False
+        self._enter_tools()
+        if self.call_open == hit[2]:
+            self._close_detail()
+        else:
+            self.call_open = None
+            self._open_call(hit[2])
+        return True
+
+    def _pane_key(self, key: str | None) -> bool:
+        """Keys for the response pane and the tool list. True when handled."""
+        if key is None:
+            return False
+        if key.startswith("click:"):
+            return self._click(key)
+        if key == "tab":
+            self._tab()
+            return True
+        if self.focus == "tools":
+            return self._tools_key(key)
+        if self.focus == "response":
+            if key == "left":
+                self.browse(-1)
+            elif key == "right":
+                self.browse(1)
+            elif key == "n":
+                self.follow, self.scroll = True, 0
+            else:
+                self._scroll(key, self._region + 4)
+                return key in ("up", "down", "pgup", "pgdn", " ", "home", "end")
+            return True
+        return False
+
+    def _tools_key(self, key: str) -> bool:
+        count = len(self.calls)
+        if not count:
+            return key == "esc" and self._close_detail()
+        if self.call_open is not None and key in ("up", "down", "pgup", "pgdn", " "):
+            step = {"up": -1, "down": 1, "pgup": -self._region, "pgdn": self._region}
+            self.call_scroll = max(0, self.call_scroll + step.get(key, self._region))
+        elif key in ("left", "right") and self.call_open is not None:
+            number = max(
+                0, min(self.call_index + (1 if key == "right" else -1), count - 1)
+            )
+            self.call_open = None
+            self._open_call(number)
+        elif key in ("up", "down"):
+            self.call_index = max(
+                0, min(self.call_index + (1 if key == "down" else -1), count - 1)
+            )
+            self.call_follow = self.call_index == count - 1
+        elif key == "home":
+            self.call_index, self.call_follow = 0, count == 1
+        elif key == "end":
+            self.call_index, self.call_follow = count - 1, True
+        elif key == "enter":
+            number = max(0, min(self.call_index, count - 1))
+            if self.call_open == number:
+                self._close_detail()
+            else:
+                self._open_call(number)
+        elif key == "esc":
+            return self._close_detail()
+        else:
+            return False
+        return True
+
     # -- the decision --------------------------------------------------------
 
     def notify(self, text: str) -> None:
         self.screen.notify(f"raddle: {text}")
 
     def decide(
-        self, message: str, turn_number: int, final: bool = False
+        self,
+        message: str,
+        turn_number: int,
+        final: bool = False,
+        remaining: int = 0,
     ) -> tuple[str, str] | None:
         """Show the agent's report. Return ``(code, text)`` or None to finish."""
         self.status = "waiting"
-        self.set_text(f"Agent report · turn {turn_number}", message or "(no message)")
+        self.add_reply(turn_number, message or "(no message)")
+        self.follow, self.scroll = True, 0
+        self.focus, self.call_open = "buttons", None
+        self.order = ["buttons", "response", "tools"]
         buttons = (
             [
                 ("a", "Run another loop"),
                 ("c", "Request changes"),
                 ("d", "Decline"),
-                ("f", "Wrap up"),
+                ("f", "Next workload" if remaining else "Wrap up"),
             ]
             if final
             else [
@@ -772,28 +1224,38 @@ class Terminal:
         self.notify("the campaign is finished" if final else "waiting for you")
         index = 0
         height = 20
+        pinned = question_of(message)
         while True:
 
             def main(c: Canvas, y: int, x: int, h: int, width: int) -> None:
                 nonlocal height
                 height = h
-                self._doc(c, y, x, h, width)
+                self._panes(c, y, x, h, width)
 
             self._paint(
                 main,
                 buttons=buttons,
-                selected=index,
-                hint="↑/↓ scroll · ←/→ choose · Enter confirm · a c d f",
+                selected=index if self.focus == "buttons" else -1,
+                hint=self._focus_hint("a c d f answer"),
+                prompt=pinned,
             )
             key = self._key()
-            if key in ("left", "tab"):
+            if key == "tab":
+                self._tab()
+                continue
+            pane = key is not None and (
+                key.startswith("click:") or self.focus != "buttons"
+            )
+            if pane and self._pane_key(key):
+                continue
+            if key == "left" and self.focus == "buttons":
                 index = (index - 1) % len(buttons)
-            elif key == "right":
+            elif key == "right" and self.focus == "buttons":
                 index = (index + 1) % len(buttons)
-            elif key:
+            elif key and self.focus == "buttons":
                 self._scroll(key, height)
             code = ""
-            if key == "enter":
+            if key == "enter" and self.focus == "buttons":
                 code = buttons[index][0]
             elif key in ("a", "c", "d", "f"):
                 code = key
@@ -806,10 +1268,17 @@ class Terminal:
                 if text:
                     return "c", text
             elif code == "f":
+                if final and remaining:
+                    return "f", ""
                 if self.confirm(
                     "",
                     "End the session?",
-                    "Raddle shows the summary next.",
+                    "Raddle shows the summary next."
+                    + (
+                        f" {remaining} queued workload(s) will be marked skipped."
+                        if remaining
+                        else ""
+                    ),
                     yes="End session",
                     no="Keep going",
                     default=False,
@@ -818,10 +1287,120 @@ class Terminal:
             elif code:
                 return code, ""
 
+    def multi_choose(
+        self,
+        step: str,
+        question: str,
+        options: list[tuple[str, list[str]]],
+        selected: set[int],
+        note: str = "",
+    ) -> list[int] | None:
+        """Pick one or more options. Return their indexes in list order."""
+        chosen = set(selected)
+        cursor = 0
+        while True:
+
+            def main(
+                c: Canvas,
+                y: int,
+                x: int,
+                height: int,
+                width: int,
+                cursor: int = cursor,
+                chosen: set[int] = chosen,
+            ) -> None:
+                self._block(step, question, "")(c, y, x, height, width)
+                top = y + (3 if step else 2)
+                lines: list[tuple[str, str]] = []
+                starts: list[int] = []
+                for i, (title, details) in enumerate(options):
+                    starts.append(len(lines))
+                    mark = "[x]" if i in chosen else "[ ]"
+                    lines.append(
+                        (
+                            f"{'▸' if i == cursor else ' '} {mark} {i + 1}. {title}",
+                            "sel" if i == cursor else "b",
+                        )
+                    )
+                    for part in details:
+                        for wrapped in textwrap.wrap(part, max(width - 8, 20))[:3]:
+                            lines.append((f"        {wrapped}", "dim"))
+                room = max(height - (top - y) - 2, 3)
+                first = 0
+                if starts[cursor] + 1 > room:
+                    first = starts[cursor]
+                for row, (text, attr) in enumerate(lines[first : first + room]):
+                    c.put(top + row, x, clip(text, width), attr)
+                if note:
+                    c.put(
+                        top + min(len(lines) - first, room) + 1,
+                        x,
+                        clip(note, width),
+                        "dim",
+                    )
+
+            self._paint(
+                main,
+                hint="↑/↓ move · Space select · a all · Enter run · Esc cancel",
+            )
+            key = self._key()
+            if key == "up":
+                cursor = (cursor - 1) % len(options)
+            elif key == "down":
+                cursor = (cursor + 1) % len(options)
+            elif key == " ":
+                chosen ^= {cursor}
+            elif key == "a":
+                chosen = (
+                    set(range(len(options))) if len(chosen) < len(options) else set()
+                )
+            elif key == "enter" and chosen:
+                return sorted(chosen)
+            elif key == "esc":
+                return None
+
+    def page(
+        self,
+        title: str,
+        text: str,
+        actions: list[tuple[str, str]] | None = None,
+    ) -> str:
+        """Show scrollable Markdown. Return the code of the chosen action."""
+        actions = actions or [("exit", "Back")]
+        self.status = "done"
+        self.set_text(title, text)
+        index = 0
+        height = 20
+        while True:
+
+            def main(c: Canvas, y: int, x: int, h: int, width: int) -> None:
+                nonlocal height
+                height = h
+                self._doc(c, y, x, h, width)
+
+            self._paint(
+                main,
+                buttons=actions,
+                selected=index,
+                hint="↑/↓ PgUp/PgDn scroll · ←/→ choose · Enter confirm · q back",
+            )
+            key = self._key()
+            if key in ("left", "tab"):
+                index = (index - 1) % len(actions)
+            elif key == "right":
+                index = (index + 1) % len(actions)
+            elif key == "enter":
+                return actions[index][0]
+            elif key in ("q", "esc"):
+                return actions[0][0]
+            elif key:
+                self._scroll(key, height)
+
     def summary(
         self,
         rows: list[tuple[str, str, str]],
         actions: list[tuple[str, str]] | None = None,
+        title: str = "Session summary",
     ) -> str:
         """Show the final overview. Return the code of the chosen action."""
         self.status = "done"
@@ -831,15 +1410,16 @@ class Terminal:
         while True:
 
             def main(c: Canvas, y: int, x: int, h: int, width: int) -> None:
-                c.put(y, x, "Session summary", "h")
+                c.put(y, x, title, "h")
                 row = y + 2
-                room = max(width - 14, 10)
+                pad = min(max((len(label) for label, _, _ in rows), default=0), 18) + 2
+                room = max(width - pad, 10)
                 for label, value, style in rows:
                     c.put(row, x, label, "dim")
                     for part in textwrap.wrap(value, room) or [""]:
                         if row >= y + h:
                             break
-                        c.put(row, x + 14, part, style)
+                        c.put(row, x + pad, part, style)
                         row += 1
 
             self._paint(

@@ -1,7 +1,11 @@
 # Raddle documentation
 
+- [Resume, stats view and rounds](architecture/ADR-0013-resume-stats-and-rounds.md)
+  and [v0.9.0 release notes](releases/v0.9.0.md): how resume reopens a session.
+- [Entry point, queue and results](architecture/ADR-0012-entry-point-queue-and-results.md)
+  and [v0.8.0 release notes](releases/v0.8.0.md): how `raddle` works now.
 - [Guided session decision](architecture/ADR-0011-guided-session.md) and
-  [v0.7.0 release notes](releases/v0.7.0.md): how `raddle start` works and what it covers.
+  [v0.7.0 release notes](releases/v0.7.0.md): how the guided session was built.
 - [Accelerate an existing project](guides/accelerate.md): install, inspect, plan,
   isolate a candidate, and choose local or manual SSH evaluation.
 - [External workload integration](guides/external-workload.md): Forge callbacks,

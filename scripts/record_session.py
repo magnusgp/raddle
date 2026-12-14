@@ -1,6 +1,6 @@
 """Record screens of the guided session for the README and the website.
 
-This drives the real terminal interface (``raddle.tui.run``) with a scripted
+This drives the real terminal interface (``raddle.tui.start``) with a scripted
 agent, then saves the screens it paints to ``docs/media/frames.json``. The agent
 turns are in ``docs/media/agent-turns.json``. Run it with ``task media``.
 """
@@ -27,7 +27,11 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from scripted import ScriptedScreen  # noqa: E402
 
-from raddle import __version__, tui  # noqa: E402
+from raddle import (  # noqa: E402
+    __version__,
+    advisor,  # noqa: E402
+    tui,
+)
 from raddle.runtime import Event, Runtime, Turn, Usage  # noqa: E402
 from raddle.ui import Grid, Terminal  # noqa: E402
 
@@ -88,10 +92,11 @@ def turns() -> list[dict[str, Any]]:
 
 
 def scripted_runner(
-    scenario: list[dict[str, Any]], recorder: Recorder
+    scenario: list[dict[str, Any]], recorder: Recorder, project: Path
 ) -> Callable[..., Turn]:
     """Replace the agent process. Each call plays the next scripted turn."""
     calls = iter(zip(scenario, SECONDS, strict=True))
+    played = {"turns": 0}
 
     def run_turn(
         runtime: Runtime,
@@ -103,7 +108,13 @@ def scripted_runner(
         cancel: threading.Event | None = None,
     ) -> Turn:
         step, seconds = next(calls)
-        turn = Turn(session_id="session-1")
+        played["turns"] += 1
+        if played["turns"] == len(scenario):  # the last turn adopts the change
+            source = project / "src" / "external_workload"
+            source.mkdir(parents=True, exist_ok=True)
+            (source / "candidate.py").write_text("# adopted\n", encoding="utf-8")
+        turn = Turn(session_id="session-1", mode="acceptEdits")
+        on_event(Event("mode", text="acceptEdits"))
         for name, command in step["tools"]:
             on_event(Event("tool", text=command, tool=name))
             turn.tools[name] += 1
@@ -132,7 +143,16 @@ def write_ledger(project: Path) -> None:
     rows = [
         {
             "event": "forge-campaign",
-            "record": {"campaign_id": "external-square", "baseline": baseline},
+            "record": {
+                "campaign_id": "external-square",
+                "baseline": baseline,
+                "baseline_score": BASELINE_NS / 1e9,
+                "contract": {
+                    "case_identity": {"case": "square-reference-100000"},
+                    "reference_identity": {"revision": "main"},
+                    "validation_policy": {"id": "exact"},
+                },
+            },
         },
         {
             "event": "forge-experiment",
@@ -145,6 +165,8 @@ def write_ledger(project: Path) -> None:
                 "status": "accepted",
                 "accepted": True,
                 "rejection_reason": None,
+                "score": CANDIDATE_NS / 1e9,
+                "validation": {"status": "matched"},
                 "benchmark": {"median_ns": CANDIDATE_NS},
             },
         },
@@ -158,6 +180,10 @@ def write_ledger(project: Path) -> None:
 def prepare_project(project: Path, base: Path) -> None:
     """A repository with a remote and one change, so the pull request is offered."""
     git = ["git", "-c", "user.name=demo", "-c", "user.email=demo@example.invalid"]
+    # Fixed dates keep the commit, and the revision on screen, the same every run.
+    os.environ["GIT_AUTHOR_DATE"] = os.environ["GIT_COMMITTER_DATE"] = (
+        "2026-12-01T09:00:00+00:00"
+    )
     remote = base / "remote.git"
     subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=project, check=True)
@@ -167,9 +193,6 @@ def prepare_project(project: Path, base: Path) -> None:
     subprocess.run(
         ["git", "remote", "add", "origin", str(remote)], cwd=project, check=True
     )
-    source = project / "src" / "external_workload"
-    source.mkdir(parents=True)
-    (source / "candidate.py").write_text("# accepted candidate\n", encoding="utf-8")
 
 
 def install_fake_agent(base: Path) -> None:
@@ -180,6 +203,9 @@ def install_fake_agent(base: Path) -> None:
         script.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         script.chmod(script.stat().st_mode | stat.S_IXUSR)
     os.environ["PATH"] = f"{binary}{os.pathsep}{os.environ['PATH']}"
+    # The recording never reads the real Claude Code settings of whoever runs it.
+    os.environ["CLAUDE_CONFIG_DIR"] = str(base / "claude-config")
+    advisor._managed = lambda: base / "no-managed-settings.json"
 
 
 def spans(row: list[tuple[str, str]]) -> list[list[str]]:
@@ -217,7 +243,8 @@ def record() -> dict[str, Any]:
             ("How much effort", "down"),
             ("How much effort", "down"),
             ("How much effort", "enter"),
-            ("How should the session run?", "enter"),
+            ("Raddle workflow: who approves", "enter"),
+            ("Agent tool permissions: what may", "enter"),
             ("Check the plan before it starts", "enter"),
             ("Agent report · turn 1", "a"),
             ("Agent report · turn 2", "a"),
@@ -226,13 +253,13 @@ def record() -> dict[str, Any]:
             ("Session summary", "enter"),
         ]
         screen = Recorder(script)
-        ui = Terminal(screen, __version__, now=CLOCK)
-        runner = scripted_runner(scenario, screen)
+        ui = Terminal(screen, __version__, now=CLOCK, mono=CLOCK)
+        runner = scripted_runner(scenario, screen, project)
         setattr(tui, "time", SimpleNamespace(time=CLOCK))  # noqa: B010
         original = tui.Session
         tui.Session = lambda *a, **k: original(*a, stamp=STAMP, **k)  # type: ignore[assignment,misc]
         try:
-            code = tui.run(project, ui, agent="claude", runner=runner)
+            code = tui.start(project, ui, agent="claude", runner=runner)
         finally:
             tui.Session = original  # type: ignore[misc]
             setattr(tui, "time", time)  # noqa: B010

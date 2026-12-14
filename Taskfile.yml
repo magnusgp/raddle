@@ -48,7 +48,7 @@ tasks:
     desc: Run the complete external-workload integration in a fresh output directory
     cmds:
       - task: build
-      - uv run --project examples/external-workload --python 3.12 --frozen python -c "import tempfile; from pathlib import Path; from external_workload.__main__ import run; output = Path(tempfile.mkdtemp(prefix='raddle-integration-')) / 'campaign'; run(output, Path('dist/raddle-0.7.0-py3-none-any.whl').resolve(), approve_target=True); print('Artifact readback passed:', output / 'artifacts')"
+      - uv run --project examples/external-workload --python 3.12 --frozen python -c "import tempfile; from pathlib import Path; from external_workload.__main__ import run; output = Path(tempfile.mkdtemp(prefix='raddle-integration-')) / 'campaign'; run(output, Path('dist/raddle-0.9.0-py3-none-any.whl').resolve(), approve_target=True); print('Artifact readback passed:', output / 'artifacts')"
   media:
     desc: Record the session screens and rebuild the README animation
     cmds:

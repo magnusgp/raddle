@@ -123,7 +123,7 @@ def readiness(
                 else "BLOCKED",
                 "launch configuration and runtime interface verified"
                 if folder.is_file() and folder.with_name("KICKOFF.md").is_file()
-                else "run raddle init to install the skill",
+                else "run raddle to install the skill",
             )
         )
     except ValueError as error:

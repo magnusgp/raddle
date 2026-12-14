@@ -107,7 +107,7 @@ def test_permission_asks_open_a_dialog_and_the_answer_returns() -> None:
             ("asks to use Bash", "s"),  # allow for the session
         ]
     )
-    terminal = ui.Terminal(screen, "0.7.0")
+    terminal = ui.Terminal(screen, "0.8.0")
     results: list[dict[str, object]] = []
     turn = terminal.run_turn(
         make_runner(results), ClaudeRuntime("/bin/claude"), Path("."), "go", ""
@@ -121,7 +121,7 @@ def test_permission_asks_open_a_dialog_and_the_answer_returns() -> None:
 
 def test_denying_a_permission_tells_the_agent() -> None:
     screen = ScriptedScreen([("asks to use Bash", "n"), ("asks to use Bash", "n")])
-    terminal = ui.Terminal(screen, "0.7.0")
+    terminal = ui.Terminal(screen, "0.8.0")
     results: list[dict[str, object]] = []
     terminal.run_turn(
         make_runner(results), ClaudeRuntime("/bin/claude"), Path("."), "go", ""
@@ -144,7 +144,7 @@ def test_report_scrolls_with_the_arrow_keys() -> None:
             ("End the session?", "y"),
         ]
     )
-    terminal = ui.Terminal(screen, "0.7.0")
+    terminal = ui.Terminal(screen, "0.8.0")
     assert terminal.decide(body, 1) is None
     first = next(f for f in screen.frames if "Agent report" in f)
     assert "Paragraph 0 of" in first
@@ -158,11 +158,11 @@ def test_change_request_collects_text() -> None:
         + [("Your message to the agent", ch) for ch in "ok"]
         + [("Your message to the agent", "enter")]
     )
-    assert ui.Terminal(screen, "0.7.0").decide("Report.", 1) == ("c", "ok")
+    assert ui.Terminal(screen, "0.8.0").decide("Report.", 1) == ("c", "ok")
 
 
 def test_small_terminals_are_told_to_resize() -> None:
     screen = ScriptedScreen([], size=(40, 10))
-    terminal = ui.Terminal(screen, "0.7.0")
+    terminal = ui.Terminal(screen, "0.8.0")
     terminal._paint(lambda *args: None)
     assert "at least 60 columns" in screen.frame
