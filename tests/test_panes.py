@@ -89,7 +89,7 @@ class SlowScreen(ScriptedScreen):
 
 
 def test_agent_time_counts_work_and_not_the_wait_for_an_answer(
-    tmp_path: Path,
+    tmp_path: Path, fake_claude: Path
 ) -> None:
     ui = Terminal(SlowScreen([("asks to use Bash", "y")]), "0.9.0")
 

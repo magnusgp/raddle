@@ -295,7 +295,9 @@ def test_a_finished_session_reopens_its_summary_and_runs_another_round(
     assert after["results"][0]["speedup"] > 200  # the first round is kept
 
 
-def test_closing_a_workload_twice_records_it_once(tmp_path: Path) -> None:
+def test_closing_a_workload_twice_records_it_once(
+    tmp_path: Path, fake_claude: Path
+) -> None:
     from raddle.workloads import DONE, RUNNING, Item
 
     session = tui.Session(runtime.build("claude", "", ""), tmp_path, 0.0)
