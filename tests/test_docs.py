@@ -8,19 +8,14 @@ from raddle import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "docs" / "media"
-# The install line points at the newest tag that exists. Change it to
-# v{__version__} in the same commit that creates that tag.
-INSTALL_TAG = "v0.9.0"
-QUICKSTART = (
-    "uv tool install --python 3.12 git+https://github.com/magnusgp/raddle"
-    f"@{INSTALL_TAG}\nraddle\n"
-)
+# Raddle is on PyPI. uv picks a Python that satisfies requires-python.
+QUICKSTART = "uv tool install raddle\nraddle\n"
 
 
 def test_readme_quickstart_matches_the_release() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert f"```sh\n{QUICKSTART}```" in readme
-    assert "@v0.6" not in readme
+    assert "git+https" not in readme.split("## Quickstart")[1].split("```")[1]
     guide = (ROOT / "docs/guides/accelerate.md").read_text(encoding="utf-8")
     assert QUICKSTART in "\n".join(line.strip() for line in guide.splitlines()) + "\n"
 

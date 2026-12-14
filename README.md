@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://pypi.org/project/raddle/"><img alt="PyPI" src="https://img.shields.io/pypi/v/raddle"></a>
   <a href="https://github.com/magnusgp/raddle/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/magnusgp/raddle/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-356341"></a>
   <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-356341">
@@ -22,7 +23,7 @@ Run these commands at the root of a Git repository that you already use. Install
 Sign in to the agent as you usually do.
 
 ```sh
-uv tool install --python 3.12 git+https://github.com/magnusgp/raddle@v0.9.0
+uv tool install raddle
 raddle
 ```
 
