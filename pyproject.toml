@@ -32,15 +32,15 @@ raddle = "raddle.cli:main"
 
 [project.optional-dependencies]
 cuda12 = [
-    "cupy-cuda12x[ctk]>=14.2,<15 ; (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux')",
+    "cupy-cuda12x[ctk]>=14.3.0,<15 ; (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux')",
 ]
 
 [build-system]
-requires = ["uv_build==0.13.13"]
+requires = ["uv_build==0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = ["bandit>=1.8,<2", "commitizen>=4,<5", "mypy>=1.17,<3", "pytest>=8,<10", "pytest-cov>=6,<8", "ruff>=0.12,<1"]
+dev = ["bandit>=1.8,<2", "commitizen>=4.20.5,<5", "mypy>=2.5.0,<3", "pytest>=8,<10", "pytest-cov>=6,<8", "ruff>=0.17.8,<1"]
 
 [tool.uv]
 default-groups = ["dev"]
