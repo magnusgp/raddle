@@ -123,7 +123,7 @@ Nothing starts until you run `raddle`, and full auto is opt-in.
    Unverified identifiers, including arbitrary capitalization, are rejected.
 
    Explicit `--backend openrouter`, `ollama`, `lmstudio`, and custom endpoints are
-   unsupported in v0.9.0. Existing native backend configuration may be inherited;
+   unsupported in v0.10.0. Existing native backend configuration may be inherited;
    Raddle does not verify third-party routing compatibility and cannot promise it
    works. Configure and test it directly in the runtime before selecting default.
    No provider authentication/configuration is copied into the project.

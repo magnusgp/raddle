@@ -1,5 +1,6 @@
 # Raddle documentation
 
+- [v0.10.0 release notes](releases/v0.10.0.md): the problem and the features, stated first.
 - [Resume, stats view and rounds](architecture/ADR-0013-resume-stats-and-rounds.md)
   and [v0.9.0 release notes](releases/v0.9.0.md): how resume reopens a session.
 - [Entry point, queue and results](architecture/ADR-0012-entry-point-queue-and-results.md)

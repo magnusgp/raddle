@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.9.0 (release candidate)
+## v0.10.0 (release candidate)
+
+### Changed
+
+- Open the README with the problem that Raddle solves and six short feature lines.
+- Use the same plain description for the package on PyPI.
+
+## v0.9.0 (2026-12-14)
 
 This release includes the v0.8.0 candidate below. v0.8.0 was never tagged.
 

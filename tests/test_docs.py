@@ -35,6 +35,13 @@ def test_readme_order_and_prompts() -> None:
     assert "Ask your agent" not in readme
 
 
+def test_readme_states_the_problem_and_features_before_the_quickstart() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    top = readme.split("## Quickstart")[0]
+    assert "it is hard to know whether the new version" in top
+    assert 4 <= len(re.findall(r"^- ", top, re.MULTILINE)) <= 6
+
+
 def test_animation_is_drawn_from_the_recorded_screens() -> None:
     data = json.loads((MEDIA / "frames.json").read_text("utf-8"))
     assert [frame["id"] for frame in data["frames"]] == [

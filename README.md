@@ -16,6 +16,18 @@
   <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-356341">
 </p>
 
+Coding agents can rewrite slow code, but it is hard to know whether the new version
+is really faster and still gives the right results.
+
+Raddle:
+
+- Works in your Git repository with Claude Code or Codex.
+- Checks each candidate against your original code before timing it.
+- Shows the baseline, the new time and the speedup for each workload.
+- Lets you approve the target, the plan and each change, or run full auto.
+- Keeps your original code if nothing is faster.
+- Runs on your machine. Raddle receives none of your source or data.
+
 ## Quickstart
 
 Run these commands at the root of a Git repository that you already use. Install
