@@ -88,7 +88,7 @@ wheels = [
 
 [[package]]
 name = "raddle"
-version = "0.7.0"
+version = "0.10.0"
 source = { editable = "../../" }
 dependencies = [
     { name = "numpy" },
@@ -96,7 +96,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cupy-cuda12x", extras = ["ctk"], marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'cuda12') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'cuda12')", specifier = ">=14.2,<15" },
+    { name = "cupy-cuda12x", extras = ["ctk"], marker = "(platform_machine == 'aarch64' or platform_machine == 'x86_64') and sys_platform == 'linux' and extra == 'cuda12'", specifier = ">=14.2,<15" },
     { name = "numpy", specifier = ">=2,<3" },
 ]
 provides-extras = ["cuda12"]
